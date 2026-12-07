@@ -20,14 +20,9 @@ const ArchetypeHeader: FC<ArchetypeHeaderProps> = ({ name, stats }) => {
 
 	return (
 		<header className='archetype-header' aria-busy={!stats}>
-			<div className='archetype-header__title'>
-				<Typography variant='subtitle2' component='p' className='archetype-header__eyebrow'>
-					Archetype
-				</Typography>
-				<Typography variant='h1' className='archetype-header__name'>
-					{name}
-				</Typography>
-			</div>
+			<Typography variant='h1' className='archetype-header__name'>
+				{name} archetype
+			</Typography>
 
 			<ul className='archetype-header__totals' aria-label='Totals'>
 				{totals

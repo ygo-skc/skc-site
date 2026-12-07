@@ -1,4 +1,4 @@
-/* header: a white sheet like the product page's - the eyebrow and name, then the totals split by hairlines */
+/* header: a white sheet like the product page's - the name, then the totals split by hairlines */
 .archetype-header {
 	display: flex;
 	flex-direction: column;
@@ -8,17 +8,6 @@
 	border-radius: 28px;
 	background: var(--capsule-lens);
 	box-shadow: 0 0 0 1px var(--capsule-edge);
-}
-
-.archetype-header__title {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-}
-
-.archetype-header .archetype-header__eyebrow {
-	margin: 0;
-	color: var(--accent-text);
 }
 
 .archetype-header .archetype-header__name {

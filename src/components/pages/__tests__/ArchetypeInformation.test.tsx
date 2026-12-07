@@ -64,7 +64,7 @@ test('the totals count the qualified members too', async () => {
 			.getAllByRole('listitem')
 			.map((item) => item.textContent)
 	).toEqual(['5cards', '4monsters', '1Spells & Traps'])
-	expect(screen.getByRole('heading', { level: 1, name: 'HERO' })).toBeInTheDocument()
+	expect(screen.getByRole('heading', { level: 1, name: 'HERO archetype' })).toBeInTheDocument()
 })
 
 test('the stat sheets and the highest ATK, each row linking to its card', async () => {

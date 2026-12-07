@@ -33,7 +33,7 @@ const StatSheet: FC<{ title: string; note?: ReactNode; className?: string; child
 
 // one stacked bar in rcl's frame colours (its own classes, so the colours stay rcl's), then the types with their counts and share
 const CardTypes: FC<{ stats: ArchetypeStats }> = ({ stats }) => (
-	<StatSheet title='Card type'>
+	<StatSheet title='Breakdown by card type'>
 		<div className='archetype-frame-bar' aria-hidden='true'>
 			{stats.cardTypes.map(({ name, count }) => (
 				<span key={name} className={`archetype-frame-bar__segment ${name.toLowerCase()}-ygo-card-style`} style={{ flexGrow: count }} />
@@ -211,7 +211,7 @@ const TopSkeleton: FC<{ title: string }> = ({ title }) => (
 const StatSheetsSkeleton: FC = () => (
 	<div className='archetype-stats' aria-hidden='true' data-testid='archetype-stats-skeleton'>
 		<div className='archetype-stats__grid'>
-			<StatSheet title='Card type'>
+			<StatSheet title='Breakdown by card type'>
 				<Skeleton variant='rounded' className='archetype-frame-bar archetype-frame-bar--skeleton' />
 				<ul className='archetype-frame-legend'>
 					{Array.from({ length: SKELETON_BARS }, (_, index) => (
