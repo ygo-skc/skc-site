@@ -229,7 +229,7 @@
 	text-align: right;
 }
 
-/* monsters by ATK: a column per range, label under its bar and the count over it */
+/* ATK / DEF spreads: a column per range, label under its bar and the count over it */
 .archetype-spread__columns {
 	display: grid;
 	grid-auto-columns: minmax(0, 1fr);
@@ -274,8 +274,9 @@
 	background: var(--capsule-track);
 }
 
-/* too narrow for eight ranges side by side ("[1000, 1500)" needs ~86px a column): rows like the attribute bars, label | bar | count */
-@container (max-width: 900px) {
+/* too narrow for five ranges side by side ("[1000, 2000)" needs ~86px a column at 16px): rows like the attribute bars, label | bar | count.
+   in em, which follows the sheet's font size, so the switch grows with the reader's text size along with the labels */
+@container (max-width: 30em) {
 	.archetype-spread__columns {
 		grid-template-columns: max-content minmax(0, 1fr) max-content;
 		grid-auto-flow: row;

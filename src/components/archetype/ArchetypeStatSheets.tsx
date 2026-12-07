@@ -169,7 +169,7 @@ const SKELETON_BARS = 6
 const SKELETON_TOP = 5
 const SPREAD_RANGES = archetypeStats([]).attackSpread.map(({ label }) => label)
 // a made-up spread, so the skeleton columns read as a chart
-const SKELETON_SPREAD = [2, 4, 6, 8, 7, 10, 3, 1]
+const SKELETON_SPREAD = [2, 4, 8, 10, 3]
 
 const BarsSkeleton: FC<{ title: string }> = ({ title }) => (
 	<StatSheet title={title} note={<Skeleton width='10ch' />}>

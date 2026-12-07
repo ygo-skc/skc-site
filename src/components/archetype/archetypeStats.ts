@@ -28,9 +28,8 @@ export type DeckTally = { deck: Deck; count: number; frames: Tally[] }
 // label in interval notation ([0, 500)), spoken in words for screen readers (0 to 499)
 export type Bucket = { label: string; spoken: string; count: number }
 
-// ATK and DEF in ranges of 500 ([0, 500), [500, 1000)...), the last range open ended
-const BUCKET_STEP = 500
-const LAST_BUCKET = 3500
+// where each ATK / DEF range starts - 500 wide below 1000, 1000 wide above it, the last range open ended ([3000, ∞))
+const RANGE_STARTS = [0, 500, 1000, 2000, 3000]
 
 export type ArchetypeStats = {
 	cards: number
@@ -53,10 +52,9 @@ const TOP = 5
 
 // how many values fall in each range
 const spreadOf = (values: number[]): Bucket[] =>
-	Array.from({ length: LAST_BUCKET / BUCKET_STEP + 1 }, (_, index) => {
-		const from = index * BUCKET_STEP
-		const isLast = from === LAST_BUCKET
-		const to = from + BUCKET_STEP
+	RANGE_STARTS.map((from, index) => {
+		const isLast = index === RANGE_STARTS.length - 1
+		const to = RANGE_STARTS[index + 1]
 		return {
 			label: `[${from}, ${isLast ? '∞' : to})`,
 			spoken: isLast ? `${from.toLocaleString()} and up` : `${from.toLocaleString()} to ${(to - 1).toLocaleString()}`,

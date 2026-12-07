@@ -66,30 +66,21 @@ test('cards sit in the main deck or the extra deck - spells and traps in the mai
 	expect(deckOf(monster('Odd-Eyes Vortex Dragon', 'Pendulum-Synchro', 'Dark', 'Dragon/Synchro/Pendulum/Effect', 2500, 3000))).toBe('Extra Deck')
 })
 
-test('the ATK spread is in ranges of 500 and the last range takes everything above it', () => {
+test('the ATK spread narrows to 500 below 1000, widens to 1000 above it, and the last range takes everything from 3000', () => {
 	const spread = archetypeStats(cards).attackSpread
 
 	// interval notation, without thousands separators so they can't be read as the interval's comma
-	expect(spread.map((bucket) => bucket.label)).toEqual(['[0, 500)', '[500, 1000)', '[1000, 1500)', '[1500, 2000)', '[2000, 2500)', '[2500, 3000)', '[3000, 3500)', '[3500, ∞)'])
+	expect(spread.map((bucket) => bucket.label)).toEqual(['[0, 500)', '[500, 1000)', '[1000, 2000)', '[2000, 3000)', '[3000, ∞)'])
 	// and in words for screen readers, which would read the brackets out
-	expect(spread.map((bucket) => bucket.spoken)).toEqual([
-		'0 to 499',
-		'500 to 999',
-		'1,000 to 1,499',
-		'1,500 to 1,999',
-		'2,000 to 2,499',
-		'2,500 to 2,999',
-		'3,000 to 3,499',
-		'3,500 and up',
-	])
-	expect(spread.map((bucket) => bucket.count)).toEqual([0, 0, 0, 3, 0, 1, 0, 1])
+	expect(spread.map((bucket) => bucket.spoken)).toEqual(['0 to 499', '500 to 999', '1,000 to 1,999', '2,000 to 2,999', '3,000 and up'])
+	expect(spread.map((bucket) => bucket.count)).toEqual([0, 0, 3, 1, 1])
 })
 
 test('the DEF spread uses the same ranges and leaves out monsters without DEF (links, "?")', () => {
 	const stats = archetypeStats(cards)
 
 	expect(stats.defenseSpread.map((bucket) => bucket.label)).toEqual(stats.attackSpread.map((bucket) => bucket.label))
-	expect(stats.defenseSpread.map((bucket) => bucket.count)).toEqual([1, 0, 1, 0, 1, 0, 1, 0])
+	expect(stats.defenseSpread.map((bucket) => bucket.count)).toEqual([1, 0, 1, 1, 1])
 	expect(stats.withDefense).toBe(4)
 })
 
