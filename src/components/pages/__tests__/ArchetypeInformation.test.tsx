@@ -70,14 +70,37 @@ test('the totals read as a sum - monsters, Spells and Traps make the cards, each
 test('the stat sheets and the highest ATK, each row linking to its card', async () => {
 	renderPage()
 
-	const attribute = await screen.findByRole('region', { name: 'Attribute' })
+	const attribute = await screen.findByRole('region', { name: 'Attribute breakdown' })
 	expect(
 		within(attribute)
 			.getAllByRole('listitem')
 			.map((item) => item.textContent)
 	).toEqual(['Light2', 'Dark1', 'Wind1'])
 
-	const highest = screen.getByRole('region', { name: 'Highest ATK' })
+	// spells and traps count in the main deck
+	const decks = screen.getByRole('region', { name: 'Main/Extra Deck breakdown' })
+	expect(
+		within(decks)
+			.getAllByRole('listitem')
+			// each count is kept with its frame by a no-break space
+			.map((item) => item.textContent?.replace(/\u00a0/g, ' '))
+	).toEqual(['4Main Deck2 Effect · 1 Normal · 1 Spell', '1Extra Deck1 Fusion'])
+
+	// a spread for ATK and one for DEF, each saying how many monsters it counts
+	const attackSpread = screen.getByRole('region', { name: 'Monster ATK spreads' })
+	expect(attackSpread).toHaveTextContent('4 with a set ATK')
+	// a range with no monsters draws an empty (grey) bar, so it doesn't read as a small count
+	const bars = within(attackSpread)
+		.getAllByRole('listitem')
+		.map((item) => [
+			item.querySelector('.archetype-spread__count')?.firstChild?.textContent,
+			item.querySelector('.archetype-spread__bar')?.classList.contains('archetype-spread__bar--empty'),
+		])
+	expect(bars.filter(([count]) => count === '0').every(([, empty]) => empty)).toBe(true)
+	expect(bars.filter(([count]) => count !== '0').some(([, empty]) => empty)).toBe(false)
+	expect(screen.getByRole('region', { name: 'Monster DEF spreads' })).toHaveTextContent('4 with a set DEF')
+
+	const highest = screen.getByRole('region', { name: 'Monsters with highest ATK' })
 	expect(within(highest).getAllByRole('link')[0]).toHaveAttribute('href', '/card/90050480')
 	expect(within(highest).getAllByRole('link')[0]).toHaveTextContent('Elemental HERO Cosmo Neos')
 })

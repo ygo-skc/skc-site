@@ -168,10 +168,10 @@
 	text-align: right;
 }
 
-/* where they sit: three grey tiles */
+/* main / extra deck breakdown: two grey tiles */
 .archetype-decks {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 8px;
 	margin: 0;
 	padding: 0;
@@ -191,7 +191,7 @@
 	color: var(--capsule-muted);
 }
 
-/* attribute and monster type: a bar per value on a grey track, the most common one in the accent. the rows share the list's
+/* attribute and monster type: a bar per value in the accent on a grey track. the rows share the list's
    columns (subgrid), so every name column is the longest name's width and the bars start together */
 .archetype-bars {
 	display: grid;
@@ -222,10 +222,6 @@
 	width: var(--share);
 	height: 100%;
 	border-radius: 6px;
-	background: var(--capsule-text);
-}
-
-.archetype-bars__row--top .archetype-bars__fill {
 	background: var(--accent);
 }
 
@@ -270,18 +266,15 @@
 	height: var(--share);
 	min-height: 4px;
 	border-radius: 8px 8px 4px 4px;
-	background: var(--capsule-text);
-}
-
-.archetype-spread__bar.archetype-spread__bar--skeleton {
-	background: var(--capsule-track);
-}
-
-.archetype-spread__column--top .archetype-spread__bar {
 	background: var(--accent);
 }
 
-/* too narrow for eight ranges side by side ("1,000–1,499" needs ~90px a column): rows like the attribute bars, label | bar | count */
+/* skeletons, and ranges with no monsters - grey, so an empty range doesn't read as a small count */
+.archetype-spread__bar:is(.archetype-spread__bar--skeleton, .archetype-spread__bar--empty) {
+	background: var(--capsule-track);
+}
+
+/* too narrow for eight ranges side by side ("[1000, 1500)" needs ~86px a column): rows like the attribute bars, label | bar | count */
 @container (max-width: 900px) {
 	.archetype-spread__columns {
 		grid-template-columns: max-content minmax(0, 1fr) max-content;

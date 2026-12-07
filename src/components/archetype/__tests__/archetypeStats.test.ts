@@ -39,14 +39,16 @@ test('counts are most first, then by name', () => {
 	])
 })
 
-test('cards sit in the main deck, the extra deck or with the spells and traps', () => {
+test('cards sit in the main deck or the extra deck - spells and traps in the main, after its monsters', () => {
 	expect(archetypeStats(cards).decks).toEqual([
 		{
 			deck: 'Main Deck',
-			count: 4,
+			count: 6,
 			frames: [
 				{ name: 'Effect', count: 3 },
 				{ name: 'Normal', count: 1 },
+				{ name: 'Spell', count: 1 },
+				{ name: 'Trap', count: 1 },
 			],
 		},
 		{
@@ -57,15 +59,8 @@ test('cards sit in the main deck, the extra deck or with the spells and traps', 
 				{ name: 'Link', count: 1 },
 			],
 		},
-		{
-			deck: 'Spells & Traps',
-			count: 2,
-			frames: [
-				{ name: 'Spell', count: 1 },
-				{ name: 'Trap', count: 1 },
-			],
-		},
 	])
+	expect(deckOf(card('Mask Change', 'Spell'))).toBe('Main Deck')
 	// pendulum extra deck frames start in the extra deck, pendulum main deck ones in the main
 	expect(deckOf(monster('Odd-Eyes Arc Pendulum Dragon', 'Pendulum-Effect', 'Dark', 'Dragon/Pendulum/Effect', 2700, 2000))).toBe('Main Deck')
 	expect(deckOf(monster('Odd-Eyes Vortex Dragon', 'Pendulum-Synchro', 'Dark', 'Dragon/Synchro/Pendulum/Effect', 2500, 3000))).toBe('Extra Deck')
@@ -74,8 +69,28 @@ test('cards sit in the main deck, the extra deck or with the spells and traps', 
 test('the ATK spread is in ranges of 500 and the last range takes everything above it', () => {
 	const spread = archetypeStats(cards).attackSpread
 
-	expect(spread.map((bucket) => bucket.label)).toEqual(['0–499', '500–999', '1,000–1,499', '1,500–1,999', '2,000–2,499', '2,500–2,999', '3,000–3,499', '3,500+'])
+	// interval notation, without thousands separators so they can't be read as the interval's comma
+	expect(spread.map((bucket) => bucket.label)).toEqual(['[0, 500)', '[500, 1000)', '[1000, 1500)', '[1500, 2000)', '[2000, 2500)', '[2500, 3000)', '[3000, 3500)', '[3500, ∞)'])
+	// and in words for screen readers, which would read the brackets out
+	expect(spread.map((bucket) => bucket.spoken)).toEqual([
+		'0 to 499',
+		'500 to 999',
+		'1,000 to 1,499',
+		'1,500 to 1,999',
+		'2,000 to 2,499',
+		'2,500 to 2,999',
+		'3,000 to 3,499',
+		'3,500 and up',
+	])
 	expect(spread.map((bucket) => bucket.count)).toEqual([0, 0, 0, 3, 0, 1, 0, 1])
+})
+
+test('the DEF spread uses the same ranges and leaves out monsters without DEF (links, "?")', () => {
+	const stats = archetypeStats(cards)
+
+	expect(stats.defenseSpread.map((bucket) => bucket.label)).toEqual(stats.attackSpread.map((bucket) => bucket.label))
+	expect(stats.defenseSpread.map((bucket) => bucket.count)).toEqual([1, 0, 1, 0, 1, 0, 1, 0])
+	expect(stats.withDefense).toBe(4)
 })
 
 test('highest ATK / DEF skip monsters without the stat', () => {

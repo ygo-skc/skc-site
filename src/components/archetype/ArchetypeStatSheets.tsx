@@ -4,7 +4,7 @@ import { Skeleton, Typography } from '@mui/material'
 import { YGOCardColorIndicator } from 'skc-rcl'
 
 import CardFrameRing from '../util/CardFrameRing'
-import { ArchetypeStats, Tally, archetypeStats, attackOf, defenseOf } from './archetypeStats'
+import { ArchetypeStats, Bucket, Tally, archetypeStats, attackOf, defenseOf } from './archetypeStats'
 
 const share = (count: number, of: number) => ({ '--share': `${of === 0 ? 0 : (count / of) * 100}%` } as CSSProperties)
 
@@ -33,7 +33,7 @@ const StatSheet: FC<{ title: string; note?: ReactNode; className?: string; child
 
 // one stacked bar in rcl's frame colours (its own classes, so the colours stay rcl's), then the types with their counts and share
 const CardTypes: FC<{ stats: ArchetypeStats }> = ({ stats }) => (
-	<StatSheet title='Breakdown by card type'>
+	<StatSheet title='Card type breakdown'>
 		<div className='archetype-frame-bar' aria-hidden='true'>
 			{stats.cardTypes.map(({ name, count }) => (
 				<span key={name} className={`archetype-frame-bar__segment ${name.toLowerCase()}-ygo-card-style`} style={{ flexGrow: count }} />
@@ -60,9 +60,10 @@ const CardTypes: FC<{ stats: ArchetypeStats }> = ({ stats }) => (
 	</StatSheet>
 )
 
-// main deck, extra deck and spells / traps as grey tiles, each with its frames under the count
+// main deck (spells and traps included) and extra deck as grey tiles, each with its frames under the count -
+// each count kept with its frame (a no-break space) so a long list wraps at the dots
 const Decks: FC<{ stats: ArchetypeStats }> = ({ stats }) => (
-	<StatSheet title='Where they sit'>
+	<StatSheet title='Main/Extra Deck breakdown'>
 		<ul className='archetype-decks'>
 			{stats.decks.map(({ deck, count, frames }) => (
 				<li key={deck} className='archetype-decks__tile'>
@@ -73,7 +74,7 @@ const Decks: FC<{ stats: ArchetypeStats }> = ({ stats }) => (
 						{deck}
 					</Typography>
 					<Typography variant='body2' component='span' className='archetype-decks__frames'>
-						{frames.length > 0 ? frames.map(({ name, count }) => `${count} ${frameLabel(name)}`).join(' · ') : 'None'}
+						{frames.length > 0 ? frames.map(({ name, count }) => `${count}\u00a0${frameLabel(name)}`).join(' · ') : 'None'}
 					</Typography>
 				</li>
 			))}
@@ -81,12 +82,12 @@ const Decks: FC<{ stats: ArchetypeStats }> = ({ stats }) => (
 	</StatSheet>
 )
 
-// a bar per value, as long as its share of the most common one - which is the purple one
+// a purple bar per value, as long as its share of the most common one
 const Bars: FC<{ title: string; note: string; tallies: Tally[] }> = ({ title, note, tallies }) => (
 	<StatSheet title={title} note={note}>
 		<ul className='archetype-bars'>
-			{tallies.map(({ name, count }, index) => (
-				<li key={name} className={index === 0 ? 'archetype-bars__row archetype-bars__row--top' : 'archetype-bars__row'}>
+			{tallies.map(({ name, count }) => (
+				<li key={name} className='archetype-bars__row'>
 					<Typography variant='body2' component='span' className='archetype-bars__name'>
 						{name}
 					</Typography>
@@ -102,20 +103,26 @@ const Bars: FC<{ title: string; note: string; tallies: Tally[] }> = ({ title, no
 	</StatSheet>
 )
 
-// how many monsters fall in each ATK range - a column per range, the fullest one purple. a narrow sheet lays them out as rows (container query)
-const AttackSpread: FC<{ stats: ArchetypeStats }> = ({ stats }) => {
-	const most = Math.max(...stats.attackSpread.map((bucket) => bucket.count))
+type Stat = 'ATK' | 'DEF'
+
+// how many monsters fall in each ATK or DEF range - a purple column per range. a narrow sheet lays them out as rows (container query)
+const Spread: FC<{ stat: Stat; spread: Bucket[]; withStat: number }> = ({ stat, spread, withStat }) => {
+	const most = Math.max(...spread.map((bucket) => bucket.count))
 
 	return (
-		<StatSheet title='Monsters by ATK' note={`Monsters in each ATK range · ${stats.withAttack} with a set ATK`} className='archetype-spread'>
+		<StatSheet title={`Monster ${stat} spreads`} note={`Monsters in each ${stat} range · ${withStat} with a set ${stat}`} className='archetype-spread'>
 			<ol className='archetype-spread__columns'>
-				{stats.attackSpread.map(({ label, count }) => (
-					<li key={label} className={count === most && most > 0 ? 'archetype-spread__column archetype-spread__column--top' : 'archetype-spread__column'}>
+				{spread.map(({ label, spoken, count }) => (
+					<li key={label} className='archetype-spread__column'>
 						<Typography variant='body2' component='span' className='archetype-spread__label'>
-							<span className='visually-hidden'>ATK </span>
-							{label}
+							{/* screen readers would read the brackets out - they get the range in words */}
+							<span aria-hidden='true'>{label}</span>
+							<span className='visually-hidden'>
+								{stat} {spoken}
+							</span>
 						</Typography>
-						<span className='archetype-spread__bar' aria-hidden='true' style={share(count, most)} />
+						{/* an empty range keeps its sliver on the baseline, but grey, so it doesn't read as a small count */}
+						<span className={count === 0 ? 'archetype-spread__bar archetype-spread__bar--empty' : 'archetype-spread__bar'} aria-hidden='true' style={share(count, most)} />
 						<Typography variant='subtitle2' component='span' className='archetype-spread__count'>
 							{count}
 							<span className='visually-hidden'> {count === 1 ? 'monster' : 'monsters'}</span>
@@ -157,10 +164,10 @@ const Top: FC<{ title: string; cards: YGOCard.Deets[]; value: (card: YGOCard.Dee
 )
 
 // the loading sheets are the loaded ones' markup with skeletons in place of the numbers and names, so they hold the same height.
-// a typical archetype's six attributes / monster types, and the fixed ATK ranges
+// a typical archetype's six attributes / monster types, and the fixed ATK / DEF ranges
 const SKELETON_BARS = 6
 const SKELETON_TOP = 5
-const ATTACK_RANGES = archetypeStats([]).attackSpread.map(({ label }) => label)
+const SPREAD_RANGES = archetypeStats([]).attackSpread.map(({ label }) => label)
 // a made-up spread, so the skeleton columns read as a chart
 const SKELETON_SPREAD = [2, 4, 6, 8, 7, 10, 3, 1]
 
@@ -208,10 +215,37 @@ const TopSkeleton: FC<{ title: string }> = ({ title }) => (
 	</StatSheet>
 )
 
+const SpreadSkeleton: FC<{ stat: Stat }> = ({ stat }) => (
+	<StatSheet
+		title={`Monster ${stat} spreads`}
+		note={
+			// the real wording around the number, so it wraps like the loaded note on phones
+			<>
+				Monsters in each {stat} range · <Skeleton variant='text' width='3ch' className='archetype-sheet__note-skeleton' /> with a set {stat}
+			</>
+		}
+		className='archetype-spread'
+	>
+		<ol className='archetype-spread__columns'>
+			{SPREAD_RANGES.map((label, index) => (
+				<li key={label} className='archetype-spread__column'>
+					<Typography variant='body2' component='span' className='archetype-spread__label'>
+						{label}
+					</Typography>
+					<span className='archetype-spread__bar archetype-spread__bar--skeleton' style={share(SKELETON_SPREAD[index], 10)} />
+					<Typography variant='subtitle2' component='span' className='archetype-spread__count'>
+						<Skeleton width='2ch' />
+					</Typography>
+				</li>
+			))}
+		</ol>
+	</StatSheet>
+)
+
 const StatSheetsSkeleton: FC = () => (
 	<div className='archetype-stats' aria-hidden='true' data-testid='archetype-stats-skeleton'>
 		<div className='archetype-stats__grid'>
-			<StatSheet title='Breakdown by card type'>
+			<StatSheet title='Card type breakdown'>
 				<Skeleton variant='rounded' className='archetype-frame-bar archetype-frame-bar--skeleton' />
 				<ul className='archetype-frame-legend'>
 					{Array.from({ length: SKELETON_BARS }, (_, index) => (
@@ -223,9 +257,9 @@ const StatSheetsSkeleton: FC = () => (
 					))}
 				</ul>
 			</StatSheet>
-			<StatSheet title='Where they sit'>
+			<StatSheet title='Main/Extra Deck breakdown'>
 				<ul className='archetype-decks'>
-					{['Main Deck', 'Extra Deck', 'Spells & Traps'].map((deck) => (
+					{['Main Deck', 'Extra Deck'].map((deck) => (
 						<li key={deck} className='archetype-decks__tile'>
 							<Typography variant='h3' component='span' className='archetype-decks__count'>
 								<Skeleton width='2ch' />
@@ -240,45 +274,23 @@ const StatSheetsSkeleton: FC = () => (
 					))}
 				</ul>
 			</StatSheet>
-			<BarsSkeleton title='Attribute' />
-			<BarsSkeleton title='Monster type' />
+			<BarsSkeleton title='Attribute breakdown' />
+			<BarsSkeleton title='Monster type breakdown' />
 		</div>
 
-		<StatSheet
-			title='Monsters by ATK'
-			note={
-				// the real wording around the number, so it wraps like the loaded note on phones
-				<>
-					Monsters in each ATK range · <Skeleton variant='text' width='3ch' className='archetype-sheet__note-skeleton' /> with a set ATK
-				</>
-			}
-			className='archetype-spread'
-		>
-			<ol className='archetype-spread__columns'>
-				{ATTACK_RANGES.map((label, index) => (
-					<li key={label} className='archetype-spread__column'>
-						<Typography variant='body2' component='span' className='archetype-spread__label'>
-							{label}
-						</Typography>
-						<span className='archetype-spread__bar archetype-spread__bar--skeleton' style={share(SKELETON_SPREAD[index], 10)} />
-						<Typography variant='subtitle2' component='span' className='archetype-spread__count'>
-							<Skeleton width='2ch' />
-						</Typography>
-					</li>
-				))}
-			</ol>
-		</StatSheet>
+		<SpreadSkeleton stat='ATK' />
+		<SpreadSkeleton stat='DEF' />
 
 		<div className='archetype-stats__grid'>
-			<TopSkeleton title='Highest ATK' />
-			<TopSkeleton title='Highest DEF' />
+			<TopSkeleton title='Monsters with highest ATK' />
+			<TopSkeleton title='Monsters with highest DEF' />
 		</div>
 	</div>
 )
 
 /*
  * the archetype at a glance (H on the "Archetype page mockups" canvas): card types, where the cards sit in a deck, attributes and
- * monster types, monsters by ATK range, and the five highest ATK / DEF. sheets with nothing to count (no monsters) are left out
+ * monster types, monsters by ATK and DEF range, and the five highest ATK / DEF. sheets with nothing to count (no monsters) are left out
  */
 const ArchetypeStatSheets: FC<{ stats?: ArchetypeStats }> = ({ stats }) => {
 	if (!stats) return <StatSheetsSkeleton />
@@ -290,16 +302,17 @@ const ArchetypeStatSheets: FC<{ stats?: ArchetypeStats }> = ({ stats }) => {
 			<div className='archetype-stats__grid'>
 				<CardTypes stats={stats} />
 				<Decks stats={stats} />
-				{stats.attributes.length > 0 && <Bars title='Attribute' note={monsterNote} tallies={stats.attributes} />}
-				{stats.monsterTypes.length > 0 && <Bars title='Monster type' note={monsterNote} tallies={stats.monsterTypes} />}
+				{stats.attributes.length > 0 && <Bars title='Attribute breakdown' note={monsterNote} tallies={stats.attributes} />}
+				{stats.monsterTypes.length > 0 && <Bars title='Monster type breakdown' note={monsterNote} tallies={stats.monsterTypes} />}
 			</div>
 
-			{stats.withAttack > 0 && <AttackSpread stats={stats} />}
+			{stats.withAttack > 0 && <Spread stat='ATK' spread={stats.attackSpread} withStat={stats.withAttack} />}
+			{stats.withDefense > 0 && <Spread stat='DEF' spread={stats.defenseSpread} withStat={stats.withDefense} />}
 
 			{stats.highestAttack.length > 0 && (
 				<div className='archetype-stats__grid'>
-					<Top title='Highest ATK' cards={stats.highestAttack} value={attackOf} unit='ATK' />
-					{stats.highestDefense.length > 0 && <Top title='Highest DEF' cards={stats.highestDefense} value={defenseOf} unit='DEF' />}
+					<Top title='Monsters with highest ATK' cards={stats.highestAttack} value={attackOf} unit='ATK' />
+					{stats.highestDefense.length > 0 && <Top title='Monsters with highest DEF' cards={stats.highestDefense} value={defenseOf} unit='DEF' />}
 				</div>
 			)}
 		</div>
