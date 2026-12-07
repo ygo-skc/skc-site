@@ -1,4 +1,4 @@
-import { cardEyebrow, cardGlance, cardReleases, formatStanding, relativeDays, releaseYears } from '../cardGlance'
+import { cardGlance, cardReleases, formatStanding, relativeDays, releaseYears } from '../cardGlance'
 
 const product = (productId: string, productName: string, productReleaseDate: string, rarities: string[][]) =>
 	({
@@ -10,19 +10,6 @@ const product = (productId: string, productName: string, productReleaseDate: str
 	} as unknown as YGOProduct.Info)
 
 const noLists = { TCG: [], MD: [], DL: [] }
-
-test('names the frame, attribute and level, rank or link rating of a monster', () => {
-	const monster = { cardColor: 'Effect', cardAttribute: 'Fire', monsterAssociation: { level: 10 } } as unknown as YGOCard.Deets
-	expect(cardEyebrow(monster)).toBe('Effect Monster · Fire · Level 10')
-	expect(cardEyebrow({ ...monster, cardColor: 'Pendulum-Effect' } as unknown as YGOCard.Deets)).toBe('Pendulum Effect Monster · Fire · Level 10')
-	expect(cardEyebrow({ ...monster, cardColor: 'Xyz', monsterAssociation: { rank: 4 } } as unknown as YGOCard.Deets)).toBe('Xyz Monster · Fire · Rank 4')
-	expect(cardEyebrow({ ...monster, cardColor: 'Link', monsterAssociation: { linkRating: 3 } } as unknown as YGOCard.Deets)).toBe('Link Monster · Fire · Link 3')
-})
-
-test('calls spells and traps cards, without their attribute', () => {
-	expect(cardEyebrow({ cardColor: 'Spell', cardAttribute: 'Spell' } as unknown as YGOCard.Deets)).toBe('Spell Card')
-	expect(cardEyebrow({ cardColor: 'Trap', cardAttribute: 'Trap' } as unknown as YGOCard.Deets)).toBe('Trap Card')
-})
 
 test('counts each set number as a printing and each product once', () => {
 	const glance = cardGlance(

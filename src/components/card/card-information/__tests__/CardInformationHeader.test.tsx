@@ -41,17 +41,25 @@ const renderHeader = (props: Partial<Parameters<typeof CardInformationHeader>[0]
 		</ThemeProvider>
 	)
 
-test('shows the card beside its name, eyebrow and printing history', () => {
+test('shows the card beside its name and printing history', () => {
 	renderHeader()
 
 	expect(screen.getByRole('heading', { level: 1, name: 'Uria, Lord of Searing Flames' })).toBeInTheDocument()
-	expect(screen.getByText('Effect Monster · Fire · Level 10')).toBeInTheDocument()
 	// "Ban lists" is the sheet further down the page
 	expect(screen.getByRole('heading', { level: 2, name: 'Ban status' })).toBeInTheDocument()
 	expect(screen.getByTestId('ygo-card')).toHaveTextContent('Uria, Lord of Searing Flames')
 	expect(screen.getByText('2 in 2 products')).toBeInTheDocument()
 	expect(screen.getByText('First printed').parentElement).toHaveTextContent('Feb 18, 2006 · Shadow of Infinity')
 	expect(screen.getByText('Last printed').parentElement).toHaveTextContent('Feb 20, 2026 · Maze of Muertos')
+})
+
+test('puts Copy passcode after the name, on its line', () => {
+	renderHeader()
+
+	const name = screen.getByRole('heading', { level: 1 })
+	const copy = screen.getByRole('button', { name: 'Copy passcode' })
+	expect(name.parentElement).toBe(copy.parentElement)
+	expect(name.compareDocumentPosition(copy) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
 
 test('without the list dates, reads a format by the newest list the card was on', () => {

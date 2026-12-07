@@ -8,7 +8,7 @@ import { CardImageRounded, YGOCard } from 'skc-rcl'
 import { decodeHTML } from 'entities'
 
 import * as Dates from '../../../helper/Dates'
-import { cardEyebrow, cardGlance, FormatHistory, monthYear, plural, Printing, relativeDays, statusLabel } from './cardGlance'
+import { cardGlance, FormatHistory, monthYear, plural, Printing, relativeDays, statusLabel } from './cardGlance'
 import RarityChip from './RarityChip'
 import BanStatusChip from './BanStatusChip'
 import ArchetypeChip from '../../util/ArchetypeChip'
@@ -137,24 +137,20 @@ const CardInformationHeader: FC<CardInformationHeaderProps> = ({ card, isFetchin
 			</div>
 
 			<div className='card-info-header__text'>
-				<div className='card-info-header__eyebrow-row'>
-					<Typography variant='subtitle2' component='p' className='card-info-header__eyebrow'>
-						{isFetchingCardData ? <Skeleton width='22ch' /> : cardEyebrow(card)}
+				<div className='card-info-header__title-row'>
+					<Typography variant='h1' className='card-info-header__name'>
+						{isFetchingCardData ? (
+							<>
+								<Skeleton width='12ch' />
+								{/* names wrap to two lines on phones */}
+								<Skeleton width='8ch' className='card-info-header__phone-line' />
+							</>
+						) : (
+							card.cardName
+						)}
 					</Typography>
 					<CopyPasscode cardID={card.cardID} />
 				</div>
-
-				<Typography variant='h1' className='card-info-header__name'>
-					{isFetchingCardData ? (
-						<>
-							<Skeleton width='12ch' />
-							{/* names wrap to two lines on phones */}
-							<Skeleton width='8ch' className='card-info-header__phone-line' />
-						</>
-					) : (
-						card.cardName
-					)}
-				</Typography>
 
 				<div className='card-info-header__archetypes'>
 					<Typography variant='body2' component='h2' className='card-info-header__muted'>

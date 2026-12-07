@@ -50,24 +50,6 @@ export type CardGlance = {
 	banLists: FormatHistory[]
 }
 
-// "Effect Monster · Fire · Level 10", "Pendulum Effect Monster · Dark · Level 4", "Spell Card"
-export const cardEyebrow = ({ cardColor, cardAttribute, monsterAssociation }: YGOCard.Deets): string => {
-	const color = (cardColor as string | undefined) ?? ''
-	if (/^(spell|trap)$/i.test(color)) return `${color} Card`
-	if (/^token$/i.test(color)) return 'Token'
-
-	const tier =
-		monsterAssociation?.level !== undefined
-			? `Level ${monsterAssociation.level}`
-			: monsterAssociation?.rank !== undefined
-			? `Rank ${monsterAssociation.rank}`
-			: monsterAssociation?.linkRating !== undefined
-			? `Link ${monsterAssociation.linkRating}`
-			: undefined
-
-	return [`${color.replace(/-/g, ' ')} Monster`, cardAttribute, tier].filter(Boolean).join(' · ')
-}
-
 const DAY_MS = 24 * 60 * 60 * 1000
 
 export const plural = (count: number, word: string) => `${count.toLocaleString()} ${word}${count === 1 ? '' : 's'}`
