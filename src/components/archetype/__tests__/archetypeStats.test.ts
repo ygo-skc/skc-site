@@ -20,7 +20,7 @@ const cards = [
 test('totals, and how many monsters have a fixed ATK', () => {
 	const stats = archetypeStats(cards)
 
-	expect(stats).toMatchObject({ cards: 8, monsters: 6, spellsAndTraps: 2, withAttack: 5 })
+	expect(stats).toMatchObject({ cards: 8, monsters: 6, spells: 1, traps: 1, withAttack: 5 })
 })
 
 test('counts are most first, then by name', () => {

@@ -36,7 +36,8 @@ const LAST_BUCKET = 3500
 export type ArchetypeStats = {
 	cards: number
 	monsters: number
-	spellsAndTraps: number
+	spells: number
+	traps: number
 	cardTypes: Tally[]
 	decks: DeckTally[]
 	attributes: Tally[]
@@ -80,7 +81,8 @@ export const archetypeStats = (cards: YGOCard.Deets[]): ArchetypeStats => {
 	return {
 		cards: cards.length,
 		monsters: monsters.length,
-		spellsAndTraps: cards.length - monsters.length,
+		spells: cards.filter((card) => color(card) === 'spell').length,
+		traps: cards.filter((card) => color(card) === 'trap').length,
 		cardTypes: tally(cards.map((card) => card.cardColor as string)),
 		decks,
 		attributes: tally(monsters.flatMap((card) => (card.cardAttribute ? [card.cardAttribute] : []))),

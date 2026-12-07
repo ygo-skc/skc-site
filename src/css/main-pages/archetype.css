@@ -1,4 +1,4 @@
-/* header: a white sheet like the product page's - the name, then the totals split by hairlines */
+/* header: a white sheet like the product page's - the name, then the totals as a sum (monsters + Spells + Traps = cards) */
 .archetype-header {
 	display: flex;
 	flex-direction: column;
@@ -15,27 +15,37 @@
 	overflow-wrap: anywhere;
 }
 
+/* the name itself in the primary purple, "archetype" after it near-black */
+.archetype-header .archetype-header__archetype {
+	color: var(--accent-text);
+}
+
 .archetype-header__totals {
 	display: flex;
 	flex-wrap: wrap;
-	row-gap: 12px;
+	gap: 12px 20px;
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
+/* the operator on the numbers' line, the count over its label beside it */
 .archetype-header__totals > li {
 	display: flex;
+	align-items: flex-start;
+	gap: 20px;
+}
+
+/* each count centred over its label, so the operators sit evenly between the numbers instead of after the wider labels */
+.archetype-header__total {
+	display: flex;
 	flex-direction: column;
-	padding: 0 24px;
+	align-items: center;
+	text-align: center;
 }
 
-.archetype-header__totals > li:first-child {
-	padding-left: 0;
-}
-
-.archetype-header__totals > li + li {
-	box-shadow: -1px 0 0 var(--capsule-edge);
+.archetype-header .archetype-header__operator {
+	color: var(--capsule-muted);
 }
 
 .archetype-header .archetype-header__total-value {
@@ -410,19 +420,10 @@
 		border-radius: 24px;
 	}
 
-	/* a wrapped total would start its row with a hairline - phones lay the totals out in even columns instead */
-	.archetype-header__totals {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 12px;
-	}
-
+	/* tighter, so the sum fits one line on a 390px phone - narrower ones wrap at the "=" */
+	.archetype-header__totals,
 	.archetype-header__totals > li {
-		padding: 0;
-	}
-
-	.archetype-header__totals > li + li {
-		box-shadow: none;
+		gap: 12px;
 	}
 
 	.archetype-sheet {

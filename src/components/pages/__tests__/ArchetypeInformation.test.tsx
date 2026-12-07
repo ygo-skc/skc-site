@@ -55,7 +55,7 @@ beforeEach(() => {
 
 afterEach(() => jest.restoreAllMocks())
 
-test('the totals count the qualified members too', async () => {
+test('the totals read as a sum - monsters, Spells and Traps make the cards, each label singular for one - and count the qualified members too', async () => {
 	renderPage()
 
 	const totals = await screen.findByRole('list', { name: 'Totals' })
@@ -63,7 +63,7 @@ test('the totals count the qualified members too', async () => {
 		within(totals)
 			.getAllByRole('listitem')
 			.map((item) => item.textContent)
-	).toEqual(['5cards', '4monsters', '1Spells & Traps'])
+	).toEqual(['4monsters', '+1Spell', '+0Traps', '=5cards'])
 	expect(screen.getByRole('heading', { level: 1, name: 'HERO archetype' })).toBeInTheDocument()
 })
 

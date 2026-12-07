@@ -8,47 +8,47 @@ type ArchetypeHeaderProps = {
 	stats?: ArchetypeStats
 }
 
+// the totals as a sum - monsters + Spells + Traps = cards, each label singular for one
+const TOTALS = [
+	{ one: 'monster', many: 'monsters', key: 'monsters' },
+	{ one: 'Spell', many: 'Spells', key: 'spells', operator: '+' },
+	{ one: 'Trap', many: 'Traps', key: 'traps', operator: '+' },
+	{ one: 'card', many: 'cards', key: 'cards', operator: '=' },
+] as const
+
 /*
- * white sheet: the purple eyebrow and the archetype's name (from the URL, so it shows before the answer), then its totals split by hairlines
+ * white sheet: the archetype's name in purple (from the URL, so it shows before the answer), then its totals as a sum
  */
-const ArchetypeHeader: FC<ArchetypeHeaderProps> = ({ name, stats }) => {
-	const totals = stats && [
-		{ label: 'cards', value: stats.cards },
-		{ label: 'monsters', value: stats.monsters },
-		{ label: 'Spells & Traps', value: stats.spellsAndTraps },
-	]
+const ArchetypeHeader: FC<ArchetypeHeaderProps> = ({ name, stats }) => (
+	<header className='archetype-header' aria-busy={!stats}>
+		<Typography variant='h1' className='archetype-header__name'>
+			<Typography variant='inherit' component='span' className='archetype-header__archetype'>
+				{name}
+			</Typography>{' '}
+			archetype
+		</Typography>
 
-	return (
-		<header className='archetype-header' aria-busy={!stats}>
-			<Typography variant='h1' className='archetype-header__name'>
-				{name} archetype
-			</Typography>
-
-			<ul className='archetype-header__totals' aria-label='Totals'>
-				{totals
-					? totals.map(({ label, value }) => (
-							<li key={label}>
-								<Typography variant='h2' component='span' className='archetype-header__total-value'>
-									{value.toLocaleString()}
-								</Typography>
-								<Typography variant='body2' component='span' className='archetype-header__total-label'>
-									{label}
-								</Typography>
-							</li>
-					  ))
-					: Array.from({ length: 3 }, (_, index) => (
-							<li key={index} aria-hidden='true'>
-								<Typography variant='h2' component='span' className='archetype-header__total-value'>
-									<Skeleton width='3ch' />
-								</Typography>
-								<Typography variant='body2' component='span'>
-									<Skeleton width='9ch' />
-								</Typography>
-							</li>
-					  ))}
-			</ul>
-		</header>
-	)
-}
+		{/* the labels show while loading too, so the sum holds its width */}
+		<ul className='archetype-header__totals' aria-label='Totals'>
+			{TOTALS.map(({ one, many, key, ...total }) => (
+				<li key={key} aria-hidden={stats ? undefined : 'true'}>
+					{'operator' in total && (
+						<Typography variant='h2' component='span' className='archetype-header__operator'>
+							{total.operator}
+						</Typography>
+					)}
+					<span className='archetype-header__total'>
+						<Typography variant='h2' component='span' className='archetype-header__total-value'>
+							{stats ? stats[key].toLocaleString() : <Skeleton width='3ch' />}
+						</Typography>
+						<Typography variant='body2' component='span' className='archetype-header__total-label'>
+							{stats?.[key] === 1 ? one : many}
+						</Typography>
+					</span>
+				</li>
+			))}
+		</ul>
+	</header>
+)
 
 export default ArchetypeHeader
