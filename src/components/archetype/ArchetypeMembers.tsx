@@ -24,7 +24,7 @@ const matchesQuery = (card: YGOCard.Deets, query: string) => {
 /*
  * "Members": the cards named after the archetype, in the product page's "In this set" sheet - title, search (name or effect),
  * card browse's filter pills built from these cards and the List | Grid switch, over card browse's results (A-Z, as the API sends them).
- * the header counts the qualified cards too, so the count says how many more sit under Not by name
+ * the header counts the qualified cards too, so the count says how many more sit under "Included or excluded by card text"
  */
 const ArchetypeMembers: FC<{ cards?: YGOCard.Deets[]; qualified?: number }> = ({ cards, qualified = 0 }) => {
 	const [query, setQuery] = useHistoryEntryState('archetype-members-query', '')
@@ -119,7 +119,7 @@ const ArchetypeMembers: FC<{ cards?: YGOCard.Deets[]; qualified?: number }> = ({
 										{/* phones have ~150px beside the view switch, so they get the short form */}
 										{qualified > 0 && (
 											<>
-												<span className='archetype-members__more'> · {qualified} more under Not by name</span>
+												<span className='archetype-members__more'> · {qualified} more included by card text</span>
 												<span className='archetype-members__more archetype-members__more--short'> + {qualified} below</span>
 											</>
 										)}

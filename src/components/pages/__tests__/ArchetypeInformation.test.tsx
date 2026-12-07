@@ -111,12 +111,16 @@ test('members are the cards named after it - qualified cards get their own colum
 	const members = await screen.findByRole('region', { name: 'Members' })
 	expect(within(members).getByText('4 cards')).toBeInTheDocument()
 	// the header's 5 cards include the qualified one, so the count points to it
-	expect(within(members).getByText('· 1 more under Not by name')).toBeInTheDocument()
+	expect(within(members).getByText('· 1 more included by card text')).toBeInTheDocument()
 	expect(within(members).queryByText('Phantom Magician')).not.toBeInTheDocument()
 
-	const notByName = screen.getByRole('region', { name: 'Not by name' })
-	expect(within(notByName).getByRole('region', { name: 'Also members' })).toHaveTextContent('Phantom Magician')
-	expect(within(notByName).queryByRole('region', { name: 'Not members' })).not.toBeInTheDocument()
+	const byText = screen.getByRole('region', { name: 'Included or excluded by card text' })
+	expect(byText).toHaveTextContent('Card text overrides their archetype')
+	// the qualified card's text makes it a member though its name doesn't say so - and with nothing excluded, that column is left out
+	const included = within(byText).getByRole('region', { name: 'Included by card text' })
+	expect(included).toHaveTextContent('Part of the HERO archetype, though their TCG name doesn’t say so')
+	expect(included).toHaveTextContent('Phantom Magician')
+	expect(within(byText).queryByRole('region', { name: 'Excluded by card text' })).not.toBeInTheDocument()
 })
 
 test('searching the members matches names and effects', async () => {
