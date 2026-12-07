@@ -52,8 +52,6 @@
 	align-items: center;
 	gap: 8px;
 	align-self: stretch;
-	padding-top: 14px;
-	border-top: 1px solid var(--capsule-edge);
 }
 
 .card-info-header .card-info-header__muted {
