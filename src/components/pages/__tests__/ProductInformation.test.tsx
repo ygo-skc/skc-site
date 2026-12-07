@@ -156,9 +156,9 @@ test('heads the page with the totals and the core sets either side', async () =>
 
 	expect(screen.getByRole('link', { name: 'Previous: Age of Overlord' })).toHaveAttribute('href', '/product/AGOV')
 	expect(screen.getByRole('link', { name: 'Next: Legacy of Destruction' })).toHaveAttribute('href', '/product/LEDE')
-	// every archetype in the suggestions' lists, each once
-	expect(screen.getByText('Centur-Ion')).toBeInTheDocument()
-	expect(screen.getByText('Mimighoul')).toBeInTheDocument()
+	// every archetype in the suggestions' lists, each once, linking to its page
+	expect(screen.getByRole('link', { name: 'Centur-Ion' })).toHaveAttribute('href', '/archetype/Centur-Ion')
+	expect(screen.getByRole('link', { name: 'Mimighoul' })).toHaveAttribute('href', '/archetype/Mimighoul')
 })
 
 test('lists the set in pack order with set numbers and narrows it by search and rarity', async () => {

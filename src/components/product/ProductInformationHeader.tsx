@@ -10,6 +10,7 @@ import { useHistoryEntryState } from '../util/useHistoryEntry'
 import * as DownstreamServices from '../../helper/DownstreamServices'
 import * as Dates from '../../helper/Dates'
 import { byRarity, cardKind } from './productFilters'
+import ArchetypeChip from '../util/ArchetypeChip'
 
 // past this many the rest fold behind a "+N more" chip
 const ARCHETYPES_SHOWN = 8
@@ -257,7 +258,7 @@ const ProductInformationHeader: FC<ProductInformationHeaderProps> = ({ product, 
 								<ul className='product-info-header__archetype-list'>
 									{shownArchetypes.map((archetype) => (
 										<li key={archetype}>
-											<Chip label={archetype} />
+											<ArchetypeChip archetype={archetype} />
 										</li>
 									))}
 									{archetypes.length > ARCHETYPES_SHOWN && (

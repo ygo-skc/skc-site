@@ -1,0 +1,16 @@
+/* archetype chips link to their page: a muted chevron after the name, with the end padding trimmed so it sits like the name's own padding */
+.archetype-chip.MuiChip-root .MuiChip-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	padding-right: 6px;
+}
+
+.archetype-chip.MuiChip-root .MuiSvgIcon-root {
+	font-size: 18px;
+	color: var(--capsule-muted);
+}
+
+.archetype-chip.MuiChip-root:is(:hover, :focus-visible) .MuiSvgIcon-root {
+	color: var(--capsule-text);
+}

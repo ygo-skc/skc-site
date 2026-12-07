@@ -88,6 +88,12 @@ test("shows each format's status as a tinted chip", () => {
 	expect(screen.getByText('Unlimited').closest('.ban-status-chip')).toHaveClass('ban-status--unlimited')
 })
 
+test('links each archetype to its page', () => {
+	renderHeader()
+	// the name is encoded, so commas and spaces survive the trip
+	expect(screen.getByRole('link', { name: 'Uria, Lord of Searing Flames' })).toHaveAttribute('href', '/archetype/Uria%2C%20Lord%20of%20Searing%20Flames')
+})
+
 test('says when a card is in no archetype', () => {
 	renderHeader({ archetypes: new Set() })
 	expect(screen.getByText('Not tied to any archetype')).toBeInTheDocument()

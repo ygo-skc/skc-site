@@ -11,6 +11,7 @@ import * as Dates from '../../../helper/Dates'
 import { cardEyebrow, cardGlance, FormatHistory, monthYear, plural, Printing, relativeDays, statusLabel } from './cardGlance'
 import RarityChip from './RarityChip'
 import BanStatusChip from './BanStatusChip'
+import ArchetypeChip from '../../util/ArchetypeChip'
 
 const COPIED_FEEDBACK_MS = 2000
 
@@ -168,7 +169,7 @@ const CardInformationHeader: FC<CardInformationHeaderProps> = ({ card, isFetchin
 						<ul className='card-info-header__archetype-list'>
 							{[...archetypes].map((archetype) => (
 								<li key={archetype}>
-									<Chip label={archetype} />
+									<ArchetypeChip archetype={archetype} />
 								</li>
 							))}
 						</ul>
