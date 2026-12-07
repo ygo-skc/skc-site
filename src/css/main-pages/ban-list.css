@@ -1,4 +1,4 @@
-/* page header: a white card - date badge, eyebrow, effective date and list count on the left, format + date controls on the right
+/* page header: a white card - date badge, h1 and list count on the left, format + date controls on the right
 (wrapping under on narrow widths), and the status totals as a donut tile beside grey tiles along the bottom */
 .ban-list-header {
 	overflow: hidden;
@@ -144,10 +144,6 @@
 	flex-direction: column;
 	gap: 6px;
 	min-width: 0;
-}
-
-.ban-list-header .ban-list-header__eyebrow {
-	color: var(--accent-text);
 }
 
 .ban-list-header__meta {

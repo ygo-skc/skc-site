@@ -60,18 +60,25 @@ const BanListHeader: FC<BanListHeaderProps> = ({
 			<div className='ban-list-header__top'>
 				<div className='ban-list-header__who'>
 					{effectiveDate ? (
-						// rcl's badge renders its month, day and year as headings - the eyebrow already reads the date, so hide it from the outline
-						<span aria-hidden='true' className='ban-list-header__badge'>
-							<DateBadge month={Dates.getMonth(effectiveDate)} day={+Dates.getDay(effectiveDate)} year={+Dates.getYear(effectiveDate)} variant={isPhone ? 'condensed' : 'normal'} />
-						</span>
+						// rcl's badge renders its month, day and year as headings - hide it from the outline and read the date as plain text instead
+						<>
+							<span aria-hidden='true' className='ban-list-header__badge'>
+								<DateBadge
+									month={Dates.getMonth(effectiveDate)}
+									day={+Dates.getDay(effectiveDate)}
+									year={+Dates.getYear(effectiveDate)}
+									variant={isPhone ? 'condensed' : 'normal'}
+								/>
+							</span>
+							<Typography variant='body2' component='span' className='visually-hidden'>
+								Effective {Dates.getDateString(effectiveDate)}
+							</Typography>
+						</>
 					) : (
 						<Skeleton className='ban-list-header__badge-skeleton' variant='rectangular' />
 					)}
 
 					<div className='ban-list-header__title'>
-						<Typography variant='overline' component='p' className='ban-list-header__eyebrow'>
-							{effectiveDate ? `Effective ${Dates.getDateString(effectiveDate)}` : <Skeleton width='14ch' />}
-						</Typography>
 						<Typography variant='h1'>{formatName[format]} ban list</Typography>
 						<div className='ban-list-header__meta'>
 							<Typography variant='body1' className='ban-list-header__lead'>

@@ -15,7 +15,7 @@ Shows one ban list for a format (TCG or Master Duel): which cards are Forbidden,
 | File                                                                                                                                           | What it is                                                                                                                                          |
 | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`BanList.tsx`](../../src/components/pages/BanList.tsx)                                                                                        | The page: format, dates and list fetching, the history snapshot, and the data each section gets                                                     |
-| [`BanListHeader.tsx`](../../src/components/banlist/BanListHeader.tsx)                                                                          | White header card: date badge, eyebrow, h1, list count or "Takes effect in N days", controls, and the totals                                        |
+| [`BanListHeader.tsx`](../../src/components/banlist/BanListHeader.tsx)                                                                          | White header card: date badge, h1,          list count or "Takes effect in N days", controls, and the totals                                        |
 | [`BanListFormat.tsx`](../../src/components/banlist/BanListFormat.tsx)                                                                          | TCG / Master Duel segmented control                                                                                                                 |
 | [`BanListDates.tsx`](../../src/components/banlist/BanListDates.tsx)                                                                            | The date pill - a `Select` grouped by year, newest first                                                                                            |
 | [`BanListDonut.tsx`](../../src/components/banlist/BanListDonut.tsx)                                                                            | SVG ring of each status's share, total in the middle (decorative)                                                                                   |
@@ -52,7 +52,7 @@ Picking another list keeps the full list's search, filters and view but starts f
 
 ## Layout and behaviour
 
-**Header** - a white card. On the left, rcl's `DateBadge` (condensed on phones), the "Effective <date>" eyebrow, "<format> ban list" h1, and either "The current list · N lists in the database" or a purple "Takes effect in N days" chip for a list that isn't in effect yet. On the right, the format segmented control and the date pill. Under them, the totals: a grey tile with the donut beside a 2x2 of tiles in each status's tint (count as h6, status as body2), with an "N changed since <date>" tile in purple. Switching format or date scrolls to the top.
+**Header** - a white card. On the left, rcl's `DateBadge` (condensed on phones), "<format> ban list" h1, and either "The current list · N lists in the database" or a purple "Takes effect in N days" chip for a list that isn't in effect yet. On the right, the format segmented control and the date pill. Under them, the totals: a grey tile with the donut beside a 2x2 of tiles in each status's tint (count as h6, status as body2), with an "N changed since <date>" tile in purple. Switching format or date scrolls to the top.
 
 **What changed** - a white sheet with one column per status cards moved to (Now Forbidden, Now Limited, Now Semi-Limited, Back to Unlimited; empty ones are left out). Each column has a tinted head with the count and the status's rule, then rows of round art in its frame ring, name, type and a "was X" status chip, each linking to the card. Columns show 8 rows; "Show all N" opens the whole column in a `Dialog`. It says when nothing changed, or when there's no earlier list to compare to.
 
@@ -75,7 +75,7 @@ Touch screens (`pointer: coarse`) get 44px controls.
 ## Accessibility
 
 - One h1, then "What changed" and "Full list" as h2s; each What changed column is a labelled `section` with an h3 (h2 inside its popup).
-- `DateBadge` renders its month, day and year as headings, so the header hides it with `aria-hidden` - the eyebrow already reads the date.
+- `DateBadge` renders its month, day and year as headings, so the header hides it with `aria-hidden` - and reads "Effective <date>" as visually hidden text instead.
 - The date `Select` gives every child `role=option`, so the year headings are `aria-hidden` and each option is labelled with its full date range.
 - The donut is `aria-hidden`; the tiles carry the numbers, and a visually hidden total precedes "cards restricted on this list".
 - Status chips are toggle buttons (`aria-pressed`) in a labelled group; "Show all" has `aria-haspopup='dialog'`.
