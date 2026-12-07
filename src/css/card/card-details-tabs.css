@@ -1,0 +1,102 @@
+/* the card page's suggestions, releases and ban lists as one white sheet - tabs over the picked section */
+.card-details {
+	margin-bottom: 32px;
+	overflow: hidden;
+	border-radius: 28px;
+	background: var(--capsule-lens);
+	box-shadow: 0 0 0 1px var(--capsule-edge);
+}
+
+/* the ban list's status pills: separate grey capsules (the theme chip's size and colours), the picked one near-black */
+.card-details__tabs.MuiTabs-root {
+	min-height: 0;
+	margin: 18px 22px 0;
+}
+
+.card-details__tabs .MuiTabs-list {
+	gap: 6px;
+}
+
+.card-details__tabs .MuiTabs-indicator {
+	display: none;
+}
+
+.card-details__tabs .MuiTab-root {
+	min-width: 0;
+	min-height: 32px;
+	padding: 0 12px;
+	border-radius: 999px;
+	background: var(--capsule-track);
+	color: var(--capsule-text);
+}
+
+.card-details__tabs .MuiTab-root:hover {
+	background: var(--capsule-hover);
+}
+
+.card-details__tabs .MuiTab-root.Mui-selected {
+	background: var(--capsule-text);
+	color: var(--page);
+}
+
+/* inside the tabs' scroller, which clips a ring drawn outside */
+.card-details__tabs .MuiTab-root.Mui-focusVisible {
+	outline: 2px solid var(--accent);
+	outline-offset: -2px;
+}
+
+/* inside the sheet's overflow: hidden, so the ring is drawn inside the panel */
+.card-details__panel:focus-visible {
+	border-radius: 0 0 28px 28px;
+	outline: 2px solid var(--accent);
+	outline-offset: -2px;
+}
+
+/* the section's own sheet gives way to this one, and its title to the tab (kept for screen readers, so headings stay h1 > h2 > h3) */
+.card-details__panel > :is(.suggestions-sheet, .card-releases) {
+	margin: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+}
+
+.card-details__panel :is(.suggestions-sheet__tools, .card-releases__head) {
+	padding: 12px 22px 16px;
+}
+
+.card-details__panel :is(.suggestions-sheet__tools, .card-releases__head) > h2 {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.card-details__skeleton {
+	padding: 12px 18px 18px;
+}
+
+/* phones */
+@media (max-width: 599.95px) {
+	.card-details {
+		border-radius: 24px;
+	}
+
+	.card-details__panel:focus-visible {
+		border-radius: 0 0 24px 24px;
+	}
+
+	.card-details__tabs.MuiTabs-root {
+		margin: 12px 16px 0;
+	}
+
+	/* a finger's height, like the ban list's pills on phones */
+	.card-details__tabs .MuiTab-root {
+		min-height: 44px;
+	}
+
+	.card-details__panel :is(.suggestions-sheet__tools, .card-releases__head) {
+		padding: 10px 16px 14px;
+	}
+}

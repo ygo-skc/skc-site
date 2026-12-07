@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent } from 'react'
 import { useParams } from 'react-router-dom'
+import { Skeleton } from '@mui/material'
 
 import FetchHandler from '../../helper/FetchHandler'
 import * as DownstreamServices from '../../helper/DownstreamServices'
@@ -12,6 +13,7 @@ import CardInformationHeader from '../card/card-information/CardInformationHeade
 import CardReleases from '../card/card-information/CardReleases'
 import CardSuggestions from '../card/suggestion/CardSuggestions'
 import CardBanListInformation from '../card/card-information/CardBanListInformation'
+import CardDetailsTabs from '../card/card-information/CardDetailsTabs'
 
 // the card, its suggestions and support, and both formats' list dates have all answered (or failed), so coming back to it can show it
 // without fetching again
@@ -139,21 +141,39 @@ const CardInformation = () => {
 				banListDates={state.banListDates}
 			/>
 
-			<CardReleases productInfo={state.productInfo} isFetchingCardData={state.isFetchingCardData} />
-
-			<CardSuggestions
-				namedMaterials={state.suggestions.namedMaterials}
-				namedReferences={state.suggestions.namedReferences}
-				materialFor={state.suggestions.materialFor}
-				referencedBy={state.suggestions.referencedBy}
-				isFetchingSuggestions={state.isFetchingSuggestions}
-				isFetchingSupport={state.isFetchingSupport}
-				suggestionRequestHasError={state.suggestionRequestHasError}
-				supportRequestHasError={state.supportRequestHasError}
-				cardName={state.card.cardName}
+			<CardDetailsTabs
+				panels={[
+					{
+						id: 'suggestions',
+						label: 'Suggestions',
+						content: (
+							<CardSuggestions
+								namedMaterials={state.suggestions.namedMaterials}
+								namedReferences={state.suggestions.namedReferences}
+								materialFor={state.suggestions.materialFor}
+								referencedBy={state.suggestions.referencedBy}
+								isFetchingSuggestions={state.isFetchingSuggestions}
+								isFetchingSupport={state.isFetchingSupport}
+								suggestionRequestHasError={state.suggestionRequestHasError}
+								supportRequestHasError={state.supportRequestHasError}
+								cardName={state.card.cardName}
+							/>
+						),
+					},
+					{ id: 'releases', label: 'Releases', content: <CardReleases productInfo={state.productInfo} isFetchingCardData={state.isFetchingCardData} /> },
+					{
+						id: 'ban-lists',
+						label: 'Ban lists',
+						content: state.isFetchingCardData ? (
+							<div className='card-details__skeleton' aria-hidden='true'>
+								<Skeleton variant='rounded' height={220} />
+							</div>
+						) : (
+							<CardBanListInformation restrictedIn={state.restrictionInfo} banListDates={state.banListDates} cardName={state.card.cardName} />
+						),
+					},
+				]}
 			/>
-
-			{!state.isFetchingCardData && <CardBanListInformation restrictedIn={state.restrictionInfo} banListDates={state.banListDates} cardName={state.card.cardName} />}
 		</div>
 	)
 }
