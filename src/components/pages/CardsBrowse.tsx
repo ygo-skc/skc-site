@@ -170,9 +170,6 @@ export default function BrowseCards() {
 			<Breadcrumb crumbs={['Home', 'Card Browse']} />
 
 			<section className='card-browse-header'>
-				<Typography variant='subtitle2' component='p' className='card-browse-header__eyebrow'>
-					Card Browse
-				</Typography>
 				<Typography variant='h1'>Find cards using card features</Typography>
 				<CardBrowse browseCriteriaDispatch={browseCriteriaDispatch} selectedCriteria={selectedCriteria} skcCardBrowseCriteriaOutput={skcCardBrowseCriteriaOutput} />
 			</section>

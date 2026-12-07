@@ -1,4 +1,4 @@
-/* page header: a white sheet - purple eyebrow, h1, and the criteria field as a grey pill holding the picked criteria as white tokens */
+/* page header: a white sheet - h1 and the criteria field as a grey pill holding the picked criteria as white tokens */
 .card-browse-header {
 	display: flex;
 	flex-direction: column;
@@ -9,10 +9,6 @@
 	border-radius: 28px;
 	background: var(--capsule-lens);
 	box-shadow: 0 0 0 1px var(--capsule-edge);
-}
-
-.card-browse-header .card-browse-header__eyebrow {
-	color: var(--accent-text);
 }
 
 .card-browse-header .search-bar {
