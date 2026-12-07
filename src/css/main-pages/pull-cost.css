@@ -48,10 +48,6 @@
 	margin: 0;
 }
 
-.pull-cost .pull-cost__eyebrow {
-	color: var(--accent-text);
-}
-
 /* phones: the inputs folded into a summary under the title, with a grey pill that opens them in place */
 .pull-cost__summary {
 	display: flex;

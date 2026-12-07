@@ -163,9 +163,6 @@ const PullCost: FunctionComponent = () => {
 			<>
 				<section className='pull-cost__sheet' aria-labelledby='pull-cost-chance'>
 					<div>
-						<Typography variant='subtitle2' className='pull-cost__eyebrow'>
-							{[product.trim(), rarity.trim()].filter(Boolean).join(' · ')}
-						</Typography>
 						<Typography variant='h1' component='h2' id='pull-cost-chance'>
 							{headlineText}
 						</Typography>
@@ -230,9 +227,6 @@ const PullCost: FunctionComponent = () => {
 
 	const title = (
 		<div>
-			<Typography variant='subtitle2' className='pull-cost__eyebrow'>
-				Utilities
-			</Typography>
 			<Typography variant='h4' component='h1'>
 				Pull cost calculator
 			</Typography>
@@ -282,6 +276,7 @@ const PullCost: FunctionComponent = () => {
 	)
 
 	const summary = [
+		product.trim(),
 		boxCost !== '' && `${formatPrice(boxCost)} a box`,
 		`${boxesPerCase} boxes a case`,
 		avgCases !== '' && `${formatCount(parseFloat(avgCases))} cases on average`,
@@ -308,7 +303,7 @@ const PullCost: FunctionComponent = () => {
 						{title}
 						<div className='pull-cost__summary'>
 							{!isEditing && (
-								// product and rarity stay off it - the answer's eyebrow, just below, already names them
+								// the product leads; rarity stays off it - the answer's headline, just below, already names it
 								<Typography variant='body2' className='pull-cost__summary-text pull-cost__muted'>
 									{summary}
 								</Typography>

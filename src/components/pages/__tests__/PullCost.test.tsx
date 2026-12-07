@@ -272,7 +272,7 @@ test('verify phones fold the inputs into a summary between the title and the ans
 	const answer = screen.getByRole('heading', { level: 2, name: /chance of/ })
 	expect(title.compareDocumentPosition(edit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 	expect(edit.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-	expect(screen.getByText('$350 a box · 4 boxes a case · 40 cases on average · 18 cards')).toBeInTheDocument()
+	expect(screen.getByText('Magnificent Monsters · $350 a box · 4 boxes a case · 40 cases on average · 18 cards')).toBeInTheDocument()
 	expect(edit).toHaveAttribute('aria-expanded', 'false')
 	expect(screen.queryByLabelText('Cost of a sealed box')).not.toBeInTheDocument()
 
@@ -284,7 +284,7 @@ test('verify phones fold the inputs into a summary between the title and the ans
 
 	fireEvent.click(screen.getByRole('button', { name: 'Done' }))
 	expect(screen.getByRole('button', { name: 'Edit numbers' })).toHaveAttribute('aria-expanded', 'false')
-	expect(screen.getByText(/^\$33\.99 a box/)).toBeInTheDocument()
+	expect(screen.getByText(/^Magnificent Monsters · \$33\.99 a box/)).toBeInTheDocument()
 	restore()
 })
 
