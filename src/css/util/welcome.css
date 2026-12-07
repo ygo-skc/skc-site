@@ -25,10 +25,6 @@
 	gap: 14px;
 }
 
-.welcome .welcome__eyebrow {
-	color: var(--accent-text);
-}
-
 .welcome__pitch .MuiTypography-h3 {
 	text-wrap: balance;
 }

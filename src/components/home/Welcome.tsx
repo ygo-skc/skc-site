@@ -11,10 +11,6 @@ const PROMISES = ['No ads', 'No trackers', 'Updated every ban list']
 export default function Welcome() {
 	return (
 		<div className='welcome__pitch'>
-			<Typography variant='overline' component='p' className='welcome__eyebrow'>
-				Welcome
-			</Typography>
-
 			<Typography id='welcome__title' variant='h3' component='h2'>
 				A Yu-Gi-Oh! database that stays out of your way.
 			</Typography>
