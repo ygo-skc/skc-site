@@ -44,4 +44,4 @@
 
 ## Known issues
 
-<Page-specific open items and follow-ups.>
+<Links to the page's open GitHub issues (label `backlog`), one line each - the details live in the issue.>
