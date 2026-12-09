@@ -78,6 +78,22 @@ declare namespace YGOCard {
 		materialFor: YGOCard.Reference[]
 	}
 
+	// the suggestion engine's answers for several cards at once - ids it doesn't know, and ids it matched among the cards sent
+	type BatchSuggestion = Omit<Suggestion, 'hasSelfReference' | 'relevantArchetypes'> & {
+		// null when no card ids were sent - the engine leaves it out of that answer
+		relevantArchetypes: string[] | null
+		unknownResources: string[]
+		falsePositives: string[]
+	}
+
+	type BatchSupport = Omit<Support, 'card' | 'referencedBy' | 'materialFor'> & {
+		// null when the engine couldn't look up the cards naming them
+		referencedBy: YGOCard.Reference[] | null
+		materialFor: YGOCard.Reference[] | null
+		unknownResources: string[]
+		falsePositives: string[]
+	}
+
 	type TrendingData<T> = {
 		metrics: YGOCard.TrendingResource<T>[]
 	}
