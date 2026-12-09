@@ -96,6 +96,8 @@ function resizeTo(isPhone: boolean) {
 beforeEach(() => {
 	mockPhone(false)
 	localStorage.clear()
+	// suggestions from the history are asked for on open - tested in useRecentSuggestions.test.ts
+	jest.spyOn(FetchHandler.client, 'post').mockReturnValue(new Promise(() => {}))
 })
 
 // today a card and a product, and a card the day before
@@ -149,6 +151,228 @@ test('verify the arrow keys move through the history, starting on the first rece
 	expect(active()).toBe('Dark Magician')
 	fireEvent.keyDown(input, { key: 'ArrowDown' })
 	expect(active()).toBe('Phantom Nightmare')
+})
+
+// the suggestion engine's answer for the history - two cards that name the reader's cards, one they already viewed
+const pickedCards = [
+	{ cardID: '50237654', cardName: 'The Dark Magicians', cardColor: 'Fusion', cardEffect: 'Dark Magician + Dark Magician Girl', monsterType: 'Spellcaster/Fusion/Effect' },
+	{ cardID: '60948488', cardName: 'Chronicle Magician', cardColor: 'Effect', cardEffect: 'Names Dark Magician.', monsterType: 'Spellcaster/Effect' },
+]
+
+function mockPicks({ cards = [...pickedCards, results[1]], archetypes = null as string[] | null } = {}) {
+	const extra = { unknownResources: [], falsePositives: [] }
+	jest.spyOn(FetchHandler.client, 'post').mockImplementation((url: string) =>
+		Promise.resolve({
+			data: url.endsWith('/support')
+				? { materialFor: [], referencedBy: cards.map((card) => ({ card, occurrences: 1 })), ...extra }
+				: { namedMaterials: [], namedReferences: [], relevantArchetypes: archetypes, materialArchetypes: [], referencedArchetypes: archetypes ? ['Dark Magician'] : [], ...extra },
+		})
+	)
+}
+
+test('verify cards picked from the history show as a strip above it, leaving out cards already viewed', async () => {
+	recordHistory()
+	mockPicks()
+	const { input } = renderPalette()
+
+	const strip = await screen.findByRole('listbox', { name: 'Picked for you' })
+	expect(strip).toHaveAttribute('aria-orientation', 'horizontal')
+	expect(
+		within(strip)
+			.getAllByRole('option')
+			.map((option) => option.getAttribute('aria-label'))
+	).toEqual(['The Dark Magicians', 'Chronicle Magician'])
+	expect(within(strip).getByRole('option', { name: 'Chronicle Magician' })).toHaveAccessibleDescription('Names cards you viewed')
+	expect(screen.getByRole('heading', { level: 2, name: 'Picked for you' })).toBeInTheDocument()
+	expect(input.getAttribute('aria-controls')).toBe(`${strip.id} ${screen.getByRole('listbox', { name: 'Recently viewed' }).id}`)
+})
+
+test('verify the strip holds its place with placeholders while the picks load', () => {
+	recordHistory()
+	renderPalette()
+
+	expect(screen.getByRole('heading', { name: 'Picked for you' }).closest('section')).toHaveAttribute('aria-busy', 'true')
+	expect(document.querySelectorAll('.search-palette__tile--skeleton')).toHaveLength(6)
+	expect(screen.queryByRole('listbox', { name: 'Picked for you' })).not.toBeInTheDocument()
+})
+
+test('verify the arrow keys move along the strip, down drops into the history and up returns to the pick left', async () => {
+	recordHistory()
+	mockPicks()
+	const { input } = renderPalette()
+	const active = () => document.getElementById(input.getAttribute('aria-activedescendant') ?? '')?.getAttribute('aria-label')
+	await screen.findByRole('listbox', { name: 'Picked for you' })
+
+	// the picks arriving don't move the highlight off the first recent
+	expect(active()).toBe('Dark Magician')
+
+	fireEvent.keyDown(input, { key: 'ArrowUp' })
+	expect(active()).toBe('The Dark Magicians')
+	fireEvent.keyDown(input, { key: 'ArrowLeft' })
+	expect(active()).toBe('The Dark Magicians')
+	fireEvent.keyDown(input, { key: 'ArrowRight' })
+	expect(active()).toBe('Chronicle Magician')
+	fireEvent.keyDown(input, { key: 'ArrowRight' })
+	expect(active()).toBe('Chronicle Magician')
+
+	fireEvent.keyDown(input, { key: 'ArrowDown' })
+	expect(active()).toBe('Dark Magician')
+	fireEvent.keyDown(input, { key: 'ArrowUp' })
+	expect(active()).toBe('Chronicle Magician')
+
+	// up from the strip wraps round to the end of the history
+	fireEvent.keyDown(input, { key: 'ArrowUp' })
+	expect(active()).toBe('Dark Magician Girl')
+})
+
+test('verify a picked card previews with why it was picked and opens its page', async () => {
+	recordHistory()
+	mockPicks()
+	const { input, onClose } = renderPalette()
+	await screen.findByRole('listbox', { name: 'Picked for you' })
+
+	fireEvent.keyDown(input, { key: 'ArrowUp' })
+	const preview = screen.getByRole('complementary', { name: 'Card preview' })
+	expect(within(preview).getByText('Names cards you viewed')).toBeInTheDocument()
+	expect(within(preview).getByText('The Dark Magicians')).toBeInTheDocument()
+
+	fireEvent.keyDown(input, { key: 'Enter' })
+	expect(screen.getByTestId('path')).toHaveTextContent('/card/50237654')
+	expect(onClose).toHaveBeenCalled()
+})
+
+test('verify a note with try again takes the strip’s place when the picks fail, and trying again loads them', async () => {
+	recordHistory()
+	const post = jest.spyOn(FetchHandler.client, 'post').mockRejectedValue(new Error('Network Error'))
+	const { input } = renderPalette()
+
+	// the status is there from the start, so the failure is read out when it lands
+	const status = screen.getByRole('status')
+	expect(status).toBeEmptyDOMElement()
+	expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument()
+	expect(status).toHaveTextContent('Couldn’t load your picks')
+	expect(screen.getByText('The suggestions service didn’t answer.')).toBeInTheDocument()
+	expect(screen.getByRole('heading', { name: 'Picked for you' }).closest('section')).toHaveAttribute('aria-busy', 'false')
+	expect(screen.queryByRole('listbox', { name: 'Picked for you' })).not.toBeInTheDocument()
+
+	post.mockRestore()
+	mockPicks()
+	fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+	expect(input).toHaveFocus()
+	expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
+	expect(await screen.findByRole('listbox', { name: 'Picked for you' })).toBeInTheDocument()
+	expect(screen.getByRole('status')).toBeEmptyDOMElement()
+})
+
+test('verify phones keep the failure note to one line', async () => {
+	mockPhone(true)
+	recordHistory()
+	jest.spyOn(FetchHandler.client, 'post').mockRejectedValue(new Error('Network Error'))
+	renderPalette()
+
+	expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument()
+	expect(screen.queryByText('The suggestions service didn’t answer.')).not.toBeInTheDocument()
+})
+
+test('verify picked archetypes show as a row of chips under the cards', async () => {
+	recordHistory()
+	mockPicks({ archetypes: ['Magician', 'Dark Magician'] })
+	const { input } = renderPalette()
+
+	const chips = await screen.findByRole('listbox', { name: 'Archetypes' })
+	expect(chips).toHaveAttribute('aria-orientation', 'horizontal')
+	expect(
+		within(chips)
+			.getAllByRole('option')
+			.map((option) => option.getAttribute('aria-label'))
+	).toEqual(['Dark Magician', 'Magician'])
+	expect(within(chips).getByRole('option', { name: 'Dark Magician' })).toHaveAccessibleDescription('Cards you viewed are in it and name it')
+	expect(screen.getByRole('heading', { level: 3, name: 'Archetypes' })).toBeInTheDocument()
+	expect(input.getAttribute('aria-controls')?.split(' ')).toEqual([
+		screen.getByRole('listbox', { name: 'Picked for you' }).id,
+		chips.id,
+		screen.getByRole('listbox', { name: 'Recently viewed' }).id,
+	])
+})
+
+test('verify the arrow keys run from the cards to the chips to the history, coming back to where each row was left', async () => {
+	recordHistory()
+	mockPicks({ archetypes: ['Magician', 'Dark Magician'] })
+	const { input } = renderPalette()
+	const active = () => document.getElementById(input.getAttribute('aria-activedescendant') ?? '')?.getAttribute('aria-label')
+	const key = (name: string) => fireEvent.keyDown(input, { key: name })
+	await screen.findByRole('listbox', { name: 'Archetypes' })
+	expect(active()).toBe('Dark Magician')
+
+	// up from the history lands on the chips, the row right above it
+	key('ArrowUp')
+	expect(active()).toBe('Dark Magician')
+	expect(screen.getByRole('listbox', { name: 'Archetypes' })).toContainElement(document.getElementById(input.getAttribute('aria-activedescendant') ?? ''))
+	key('ArrowRight')
+	expect(active()).toBe('Magician')
+	key('ArrowRight')
+	expect(active()).toBe('Magician')
+
+	key('ArrowUp')
+	expect(active()).toBe('The Dark Magicians')
+	key('ArrowRight')
+	expect(active()).toBe('Chronicle Magician')
+	key('ArrowDown')
+	expect(active()).toBe('Magician')
+	key('ArrowDown')
+	expect(screen.getByRole('listbox', { name: 'Recently viewed' })).toContainElement(document.getElementById(input.getAttribute('aria-activedescendant') ?? ''))
+	key('ArrowUp')
+	expect(active()).toBe('Magician')
+	key('ArrowUp')
+	expect(active()).toBe('Chronicle Magician')
+})
+
+test('verify a picked archetype previews with why it was picked and opens its page', async () => {
+	recordHistory()
+	mockPicks({ archetypes: ['Dark Magician'] })
+	const { input, onClose } = renderPalette()
+	await screen.findByRole('listbox', { name: 'Archetypes' })
+
+	fireEvent.keyDown(input, { key: 'ArrowUp' })
+	const preview = screen.getByRole('complementary', { name: 'Archetype preview' })
+	expect(within(preview).getByText('Cards you viewed are in it and name it')).toBeInTheDocument()
+	expect(within(preview).getByRole('link', { name: 'Open archetype page' })).toHaveAttribute('href', '/archetype/Dark%20Magician')
+
+	fireEvent.keyDown(input, { key: 'Enter' })
+	expect(screen.getByTestId('path')).toHaveTextContent(/^\/archetype\/Dark(%20| )Magician$/)
+	expect(onClose).toHaveBeenCalled()
+})
+
+test('verify archetypes show on their own when no cards are picked', async () => {
+	recordHistory()
+	mockPicks({ cards: [], archetypes: ['Magician'] })
+	const { input } = renderPalette()
+
+	const chips = await screen.findByRole('listbox', { name: 'Archetypes' })
+	expect(
+		within(chips)
+			.getAllByRole('option')
+			.map((option) => option.getAttribute('aria-label'))
+	).toEqual(['Dark Magician', 'Magician'])
+	expect(screen.queryByRole('listbox', { name: 'Picked for you' })).not.toBeInTheDocument()
+	expect(input.getAttribute('aria-controls')?.split(' ')).toHaveLength(2)
+})
+
+test('verify the archetype row holds its place with placeholder chips while the picks load', () => {
+	recordHistory()
+	renderPalette()
+	expect(document.querySelectorAll('.search-palette__chip-skeleton')).toHaveLength(4)
+})
+
+test('verify the picks hide once something is typed', async () => {
+	recordHistory()
+	mockPicks()
+	mockSearch()
+	const { input } = renderPalette()
+	await screen.findByRole('listbox', { name: 'Picked for you' })
+
+	fireEvent.change(input, { target: { value: 'dark magi' } })
+	expect(screen.queryByRole('heading', { name: 'Picked for you' })).not.toBeInTheDocument()
 })
 
 test('verify recently viewed cards and products show under day headings before anything is typed', () => {

@@ -133,6 +133,261 @@
 	grid-column: 2;
 }
 
+/* the picked-for-you strip sits over the history's header */
+.search-palette__body--picks {
+	grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.search-palette__picks {
+	min-width: 0;
+	margin: 0 12px;
+	border-bottom: 1px solid var(--palette-line);
+}
+
+.search-palette__picks-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	column-gap: 8px;
+	padding: 14px 8px 4px;
+}
+
+.search-palette__picks-head .MuiTypography-root {
+	margin: 0;
+}
+
+.search-palette__picks-head .search-palette__picks-from.MuiTypography-root {
+	color: var(--palette-muted);
+}
+
+/* the rows of picks (cards, archetype chips) are swipeable - no scrollbar, and the end fades out (a mask, so nothing's painted)
+with padding so the last pick clears the fade */
+:is(.search-palette__strip, .search-palette__chips) {
+	display: flex;
+	margin: 0;
+	list-style: none;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scrollbar-width: none;
+	mask-image: linear-gradient(to left, transparent, #000 32px);
+}
+
+:is(.search-palette__strip, .search-palette__chips)::-webkit-scrollbar {
+	display: none;
+}
+
+.search-palette__strip {
+	gap: 4px;
+	padding: 4px 32px 10px 0;
+}
+
+.search-palette__pick {
+	display: flex;
+	flex: none;
+}
+
+/* art over a two-line name - bigger art than a row's, so the strip reads as picks rather than more rows */
+.search-palette__tile {
+	--card-thumb: 64px;
+	display: grid;
+	justify-items: center;
+	align-content: start;
+	gap: 8px;
+	width: 100px;
+	padding: 10px 6px;
+	border-radius: 16px;
+	text-align: center;
+	cursor: pointer;
+}
+
+.search-palette__tile-name.MuiTypography-root {
+	/* two lines whatever the name, so every strip is the same height as its placeholder */
+	min-height: 2lh;
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+/* the highlighted pick is the same accent pill as a highlighted row */
+.search-palette:not(.MuiDialog-paperFullScreen) .search-palette__tile[aria-selected='true'] {
+	background: var(--accent-text);
+	color: var(--on-accent);
+}
+
+.search-palette:not(.MuiDialog-paperFullScreen) .search-palette__tile[aria-selected='true'] .search-palette__tile-name {
+	color: inherit;
+}
+
+/* placeholders while the picks load - a ringed art's size over two name lines, kept at a tile's width rather than squeezed into the row */
+.search-palette__tile--skeleton {
+	flex: none;
+	cursor: default;
+}
+
+.search-palette__tile--skeleton .search-palette__thumb {
+	width: calc(var(--card-thumb) + 10px);
+	height: calc(var(--card-thumb) + 10px);
+}
+
+.search-palette__tile-lines.MuiTypography-root {
+	display: grid;
+	justify-items: center;
+	align-content: start;
+	box-sizing: border-box;
+	width: 100%;
+	/* the padding sits inside the two lines, or the placeholder is taller than a name */
+	min-height: 2lh;
+	padding-top: 6px;
+}
+
+.search-palette__tile-lines span {
+	width: 70%;
+	height: 10px;
+	border-radius: 5px;
+}
+
+.search-palette__tile--skeleton :is(.search-palette__thumb, .search-palette__tile-lines span) {
+	background: var(--palette-tint);
+	animation: search-palette-pulse 1.2s ease-in-out infinite;
+}
+
+.search-palette__preview .search-palette__eyebrow.MuiTypography-root {
+	color: var(--accent-text);
+}
+
+.search-palette__preview--plain .search-palette__reason.MuiChip-root {
+	margin: 6px 0;
+}
+
+.search-palette__preview .search-palette__archetype-about.MuiTypography-root {
+	color: var(--palette-muted);
+}
+
+/* the archetypes row under the cards - the site's archetype chips in a swipeable row like the strip */
+.search-palette .search-palette__archetypes-title.MuiTypography-root {
+	margin: 0;
+	padding: 2px 8px 6px;
+	color: var(--palette-muted);
+}
+
+.search-palette__chips {
+	gap: 8px;
+	padding: 0 32px 14px 8px;
+}
+
+.search-palette__archetype {
+	display: flex;
+	cursor: pointer;
+}
+
+.search-palette__archetype .MuiChip-root {
+	cursor: inherit;
+}
+
+/* the highlighted chip is the same accent pill as a highlighted tile or row */
+.search-palette:not(.MuiDialog-paperFullScreen) .search-palette__archetype[aria-selected='true'] .archetype-chip.MuiChip-root {
+	background: var(--accent-text);
+	color: var(--on-accent);
+}
+
+.search-palette:not(.MuiDialog-paperFullScreen) .search-palette__archetype[aria-selected='true'] .archetype-chip.MuiChip-root .MuiSvgIcon-root {
+	color: var(--on-accent);
+}
+
+/* placeholder heading and chips while the picks load - real ones with their text hidden, pulsing like the tiles */
+.search-palette__skeleton-text span,
+.search-palette .search-palette__chip-skeleton.MuiChip-root {
+	color: transparent;
+	background: var(--palette-tint);
+	animation: search-palette-pulse 1.2s ease-in-out infinite;
+}
+
+.search-palette__skeleton-text span {
+	border-radius: 6px;
+}
+
+.search-palette .search-palette__chip-skeleton .MuiSvgIcon-root {
+	color: transparent;
+}
+
+.search-palette .search-palette__chip-skeleton.MuiChip-root {
+	flex: none;
+}
+
+/* the failure note shares a grid cell with the hidden placeholder tiles, so it holds exactly the strip's height */
+.search-palette__picks-holder {
+	display: grid;
+	/* the column's width, not the rows' - otherwise the placeholder rows stretch it past the preview */
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.search-palette__picks-holder > * {
+	grid-area: 1 / 1;
+	min-width: 0;
+}
+
+.search-palette__picks-skeleton--hidden {
+	visibility: hidden;
+}
+
+.search-palette__picks-failed {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-width: 0;
+	padding: 0 8px 4px;
+}
+
+.search-palette__picks-failed-icon {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background: var(--palette-tint);
+	color: var(--palette-muted);
+}
+
+.search-palette__picks-failed-icon .MuiSvgIcon-root {
+	font-size: 24px;
+}
+
+.search-palette__picks-failed-text {
+	display: grid;
+	flex: 1;
+	min-width: 0;
+}
+
+.search-palette__picks-failed .MuiTypography-root {
+	margin: 0;
+}
+
+.search-palette__picks-failed .search-palette__picks-failed-why.MuiTypography-root {
+	color: var(--palette-muted);
+}
+
+.search-palette .search-palette__retry.MuiButton-root {
+	flex: none;
+}
+
+/* why a picked card or archetype was suggested, over its preview - Card Browse's purple token look (10% keeps its text at 4.5:1) */
+.search-palette .search-palette__reason.MuiChip-root {
+	margin-bottom: 12px;
+	background: color-mix(in srgb, var(--accent) 10%, #fff);
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+	color: var(--accent-text);
+	/* wraps rather than cutting off - the preview column is narrow, and text grows with the reader's setting */
+	height: auto;
+	padding: 4px 0;
+	border-radius: 16px;
+}
+
+.search-palette .search-palette__reason .MuiChip-label {
+	white-space: normal;
+}
+
 .search-palette__history {
 	display: flex;
 	align-items: center;
@@ -318,7 +573,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.search-palette__skeleton * {
+	.search-palette__skeleton *,
+	.search-palette__tile--skeleton *,
+	.search-palette__skeleton-text span,
+	.search-palette .search-palette__chip-skeleton.MuiChip-root {
 		animation: none;
 	}
 }
@@ -473,8 +731,9 @@
 	padding: 10px 6px 8px 16px;
 }
 
-/* a full size tap target, like close */
-.search-palette.MuiDialog-paperFullScreen .search-palette__history .search-palette__clear.MuiButton-root {
+/* full size tap targets, like close */
+.search-palette.MuiDialog-paperFullScreen .search-palette__history .search-palette__clear.MuiButton-root,
+.search-palette.MuiDialog-paperFullScreen .search-palette__retry.MuiButton-root {
 	min-height: 44px;
 }
 
