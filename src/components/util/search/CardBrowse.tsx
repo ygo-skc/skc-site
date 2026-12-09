@@ -8,7 +8,7 @@ import Chip from '@mui/material/Chip'
 import { useMediaQuery, useTheme } from '@mui/material'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 
-import { FC, Fragment, useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
+import { FC, Fragment, useCallback, useEffect, useMemo, useReducer } from 'react'
 import SearchInput from './SearchInput'
 import CardBrowseFilters from './CardBrowseFilters'
 import parseCriteriaQuery, { criteriaGroupLabel, CriteriaSuggestion } from './parseCriteriaQuery'
@@ -24,10 +24,16 @@ const groupLabel = (criteria: YGOData.CardBrowseValues) => {
 	const label = criteriaGroupLabel[criteria.name]
 	return criteria.value.toLowerCase().startsWith(label.toLowerCase()) ? undefined : label
 }
-// phrases the field reads as several filters at once, offered under the pills to show what typing can do
-const EXAMPLE_QUERIES = ['light dragon lv 4', 'xyz rank 4', 'link 2 cyberse', 'water tuner']
+// picks from the same group sit together, in the order their group was first picked - the API matches any pick in a group and every group
+const byGroup = (criteria: YGOData.CardBrowseValues[]) => [...new Set(criteria.map(({ name }) => name))].flatMap((name) => criteria.filter((pick) => pick.name === name))
 const suggestionLabel = (suggestion: CriteriaSuggestion) =>
 	suggestion.kind === 'all' ? suggestion.criteria.map((criteria) => criteria.value).join(', ') : suggestion.kind === 'one' ? suggestion.criteria.value : suggestion.words.join(' ')
+
+const Joiner: FC<{ word: 'and' | 'or' }> = ({ word }) => (
+	<Typography variant='body2' component='span' className='card-browse-joiner'>
+		{word}
+	</Typography>
+)
 
 const CardBrowse: FC<{
 	skcCardBrowseCriteriaOutput: YGOData.CardBrowseCriteria
@@ -35,7 +41,6 @@ const CardBrowse: FC<{
 	browseCriteriaDispatch: React.Dispatch<CardBrowseReducerAction>
 }> = ({ skcCardBrowseCriteriaOutput, selectedCriteria, browseCriteriaDispatch }) => {
 	const [{ browseInput, browseCriteria }, browseCriteriaSearchDispatch] = useReducer(cardBrowseCriteriaSearchReducer, { browseInput: '', browseCriteria: [] })
-	const fieldRef = useRef<HTMLDivElement>(null)
 
 	useEffect(() => {
 		const criteria: YGOData.CardBrowseValues[] = []
@@ -69,7 +74,7 @@ const CardBrowse: FC<{
 	const suggestions = useMemo(() => parseCriteriaQuery(browseInput, browseCriteria, selectedCriteria), [browseInput, browseCriteria, selectedCriteria])
 	const hasAddAll = suggestions[0]?.kind === 'all'
 	// the picks sit in the field as tokens, so they're kept as suggestions of one
-	const value = useMemo(() => selectedCriteria.map((criteria): CriteriaSuggestion => ({ kind: 'one', criteria })), [selectedCriteria])
+	const value = useMemo(() => byGroup(selectedCriteria).map((criteria): CriteriaSuggestion => ({ kind: 'one', criteria })), [selectedCriteria])
 
 	const handleOnChange = useCallback(
 		(_event: React.SyntheticEvent, newValue: CriteriaSuggestion[], reason: AutocompleteChangeReason) => {
@@ -86,15 +91,30 @@ const CardBrowse: FC<{
 	const handleGroupBy = useCallback((option: CriteriaSuggestion) => (hasAddAll && option.kind === 'one' ? 'Or add one' : ''), [hasAddAll])
 	const keepAll = useCallback((options: CriteriaSuggestion[]) => options, [])
 
-	// selected criteria sit inside the field as white tokens, removed with their x or backspace
-	const renderTokens = useCallback(
-		(values: CriteriaSuggestion[], getItemProps: AutocompleteRenderValueGetItemProps<true>) =>
-			values.map((option, index) => {
-				const { key, className, ...itemProps } = getItemProps({ index })
-				return <Chip key={key} {...itemProps} className={`${className} card-browse-token`} label={suggestionLabel(option)} />
-			}),
-		[]
-	)
+	// selected criteria sit inside the field as white tokens, removed with their x or backspace. each group's tokens share a purple tinted capsule
+	// joined by "or", and the capsules are joined by "and" - (Level 3 or Level 4) and (Dragon) - so it's plain which picks widen the results
+	const renderTokens = useCallback((values: CriteriaSuggestion[], getItemProps: AutocompleteRenderValueGetItemProps<true>) => {
+		const groups: { name: string; tokens: React.ReactNode[] }[] = []
+		values.forEach((option, index) => {
+			if (option.kind !== 'one') return
+			const { key, className, ...itemProps } = getItemProps({ index })
+			const last = groups[groups.length - 1]
+			const group = last?.name === option.criteria.name ? last : groups[groups.push({ name: option.criteria.name, tokens: [] }) - 1]
+			group.tokens.push(
+				<Fragment key={key}>
+					{group.tokens.length > 0 && <Joiner word='or' />}
+					<Chip {...itemProps} className={`${className} card-browse-token`} label={suggestionLabel(option)} />
+				</Fragment>
+			)
+		})
+
+		return groups.map(({ name, tokens }, index) => (
+			<Fragment key={name}>
+				{index > 0 && <Joiner word='and' />}
+				<span className='card-browse-token-group'>{tokens}</span>
+			</Fragment>
+		))
+	}, [])
 	const handleRenderGroup = useCallback(
 		(params: AutocompleteRenderGroupParams) => (
 			<li key={params.key} className='criteria-suggestions__group'>
@@ -108,13 +128,7 @@ const CardBrowse: FC<{
 		),
 		[]
 	)
-	// an example goes into the field and focuses it, so its "Add all N filters" suggestion opens highlighted
-	const tryExample = useCallback((query: string) => {
-		browseCriteriaSearchDispatch({ type: CardBrowseCriteriaSearchReducerActionType.UPDATE_INPUT, browseInput: query })
-		fieldRef.current?.querySelector('input')?.focus()
-	}, [])
-
-	// the examples sit under the pills, so the hint just says what to type. phones cut a long one off, and after the tokens there's room for less still
+	// examples show once the field is focused (its empty list), so the hint just says what to type. phones cut a long one off, and after the tokens there's room for less still
 	const isPhone = useMediaQuery(useTheme().breakpoints.down('sm'), { noSsr: true })
 	const placeholder = !isPhone ? 'Add filters in words - a type, attribute or level' : selectedCriteria.length > 0 ? 'Add more' : 'Add filters in words'
 	const handleRenderInput = useCallback(
@@ -181,7 +195,6 @@ const CardBrowse: FC<{
 	return (
 		<Fragment>
 			<Autocomplete
-				ref={fieldRef}
 				className='search-bar'
 				multiple
 				forcePopupIcon={false}
@@ -207,14 +220,6 @@ const CardBrowse: FC<{
 				slotProps={{ paper: { className: 'criteria-suggestions' } }}
 			/>
 			<CardBrowseFilters options={browseCriteria} selectedCriteria={selectedCriteria} onChange={updateSelectedCriteria} />
-			<div className='card-browse-examples' role='group' aria-label='Example searches'>
-				<Typography variant='body2' component='span' className='card-browse-examples__label'>
-					Try
-				</Typography>
-				{EXAMPLE_QUERIES.map((query) => (
-					<Chip key={query} className='card-browse-examples__chip' label={query} onClick={() => tryExample(query)} />
-				))}
-			</div>
 		</Fragment>
 	)
 }

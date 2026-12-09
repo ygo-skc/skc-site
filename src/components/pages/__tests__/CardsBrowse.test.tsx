@@ -103,17 +103,19 @@ test('adds every filter a typed phrase names at once', async () => {
 	)
 })
 
-test('fills the field with an example search and offers its filters', async () => {
+test('groups picks from the same group, joined by "or", and joins the groups with "and"', async () => {
 	renderPage()
 	await screen.findByRole('heading', { level: 1 })
 
-	const examples = screen.getByRole('group', { name: 'Example searches' })
-	fireEvent.click(within(examples).getByRole('button', { name: 'light dragon lv 4' }))
-
 	const field = screen.getByRole('combobox', { name: 'Filter cards' })
-	expect(field).toHaveValue('light dragon lv 4')
-	expect(field).toHaveFocus()
-	expect(screen.getByRole('option', { name: /Add all 2 filters/ })).toHaveTextContent('Light AttributeDragon Monster type')
+	fireEvent.change(field, { target: { value: 'dark dragon light' } })
+	fireEvent.click(screen.getByRole('option', { name: /Add all 3 filters/ }))
+
+	// Light sits with Dark, though it was picked after Dragon
+	const groups = Array.from(field.closest('.card-browse-header')!.querySelectorAll('.card-browse-token-group'))
+	expect(groups.map((group) => group.textContent)).toEqual(['DarkorLight', 'Dragon'])
+	expect(groups[0].nextSibling).toHaveTextContent('and')
+	expect(handleFetch).toHaveBeenLastCalledWith(expect.stringContaining('attributes=Dark,Light&monsterTypes=Dragon&'), expect.any(Function), false, expect.anything(), 10000)
 })
 
 test('edits the same criteria from the dropdown pills', async () => {

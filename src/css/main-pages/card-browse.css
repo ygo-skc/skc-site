@@ -44,6 +44,35 @@
 	color: var(--capsule-muted);
 }
 
+/* a group's tokens in a purple tinted capsule, so (Level 3 or Level 4) and (Dragon) reads as brackets. rounded rather than a pill so a group
+ * that wraps on a phone still looks like one shape. the tint stops at 10% so its "or" in --accent-text keeps 4.5:1 */
+.card-browse-token-group {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	padding: 4px;
+	max-width: 100%;
+	border-radius: 20px;
+	background: color-mix(in srgb, var(--accent) 10%, var(--capsule-track));
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* mui caps a token at the width of what holds it, which inside a shrink-to-fit group cuts every name short */
+.card-browse-token-group .card-browse-token.MuiChip-root {
+	max-width: none;
+}
+
+/* "or" inside a group, "and" between them - quiet words, so the tokens stay what's read first */
+.card-browse-joiner.MuiTypography-root {
+	padding: 0 2px;
+	color: var(--capsule-muted);
+}
+
+.card-browse-token-group .card-browse-joiner.MuiTypography-root {
+	color: var(--accent-text);
+}
+
 /* results: one white sheet like the product page's "In this set" - the toolbar over a hairline, then the list */
 .card-browse-sheet {
 	margin-bottom: 40px;
@@ -449,20 +478,6 @@
 
 .criteria-suggestions .criteria-suggestion--unknown.MuiAutocomplete-option[aria-disabled='true'] {
 	opacity: 1;
-}
-
-/* example phrases under the pills - a muted "Try" and grey chips that fill the field */
-.card-browse-examples {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	gap: 8px;
-	margin-top: 10px;
-}
-
-.card-browse-examples .card-browse-examples__label {
-	margin-right: 2px;
-	color: var(--capsule-muted);
 }
 
 /* dropdown pills under the field - white with a hairline, near-black once they hold picks */
