@@ -111,59 +111,44 @@ afterEach(() => {
 	jest.restoreAllMocks()
 })
 
-test('verify jump to destinations show before anything is typed', () => {
+test('verify a first visit shows the empty history note without page shortcuts or a history header', () => {
 	const search = mockSearch()
-	renderPalette()
+	const { input } = renderPalette()
 
-	const jumpTo = screen.getByRole('listbox', { name: 'Jump to' })
-	;['Home', 'Ban List', 'Card Browse', 'Product Browse', 'About'].forEach((page) => {
-		expect(within(jumpTo).getByRole('option', { name: page })).toBeInTheDocument()
-	})
 	expect(screen.getByText('Nothing here yet')).toBeInTheDocument()
+	expect(screen.queryByRole('option')).not.toBeInTheDocument()
+	expect(screen.queryByRole('heading', { name: 'Recently viewed' })).not.toBeInTheDocument()
 	expect(screen.queryByRole('button', { name: 'Clear history' })).not.toBeInTheDocument()
+	expect(input).not.toHaveAttribute('aria-activedescendant')
 	expect(search).not.toHaveBeenCalled()
 })
 
-test('verify the arrow keys reach the jump to shortcuts, starting on the first recent', () => {
+test("verify the history is headed as the reader's own, with clear history beside the heading", () => {
+	recordHistory()
+	mockSearch()
+	renderPalette()
+
+	expect(screen.getByRole('heading', { name: 'Recently viewed' })).toBeInTheDocument()
+	expect(screen.getByText('On this device')).toBeInTheDocument()
+	expect(screen.getByRole('listbox', { name: 'Recently viewed' })).toBeInTheDocument()
+	expect(screen.getByRole('button', { name: 'Clear history' }).closest('.search-palette__history')).not.toBeNull()
+})
+
+test('verify the arrow keys move through the history, starting on the first recent and wrapping', () => {
 	recordHistory()
 	mockSearch()
 	const { input } = renderPalette()
-	const active = () => document.getElementById(input.getAttribute('aria-activedescendant') ?? '')?.textContent
+	const active = () => document.getElementById(input.getAttribute('aria-activedescendant') ?? '')?.getAttribute('aria-label')
 
-	expect(input).toHaveAttribute('aria-controls', expect.stringContaining(screen.getByRole('listbox', { name: 'Jump to' }).id))
-	expect(active()).toMatch(/^Dark Magician/)
+	expect(input).toHaveAttribute('aria-controls', screen.getByRole('listbox', { name: 'Recently viewed' }).id)
+	expect(active()).toBe('Dark Magician')
 
 	fireEvent.keyDown(input, { key: 'ArrowUp' })
-	expect(active()).toBe('Home')
-	// page shortcuts have no preview
-	expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
-
-	fireEvent.keyDown(input, { key: 'ArrowRight' })
-	fireEvent.keyDown(input, { key: 'ArrowRight' })
-	expect(active()).toBe('Card Browse')
-	fireEvent.keyDown(input, { key: 'ArrowLeft' })
-	expect(screen.getByRole('option', { name: 'Ban List' })).toHaveAttribute('aria-selected', 'true')
-
-	// down drops back into the list, up from the shortcuts wraps to its bottom
+	expect(active()).toBe('Dark Magician Girl')
 	fireEvent.keyDown(input, { key: 'ArrowDown' })
-	expect(active()).toMatch(/^Dark Magician/)
-	fireEvent.keyDown(input, { key: 'ArrowUp' })
-	fireEvent.keyDown(input, { key: 'ArrowUp' })
-	expect(active()).toMatch(/^Dark Magician Girl/)
-
+	expect(active()).toBe('Dark Magician')
 	fireEvent.keyDown(input, { key: 'ArrowDown' })
-	expect(active()).toBe('Home')
-	fireEvent.keyDown(input, { key: 'Enter' })
-	expect(screen.getByTestId('path')).toHaveTextContent(/^\/$/)
-})
-
-test('verify the first shortcut is highlighted when there is no history', () => {
-	mockSearch()
-	const { input } = renderPalette()
-
-	expect(input).toHaveAttribute('aria-activedescendant', screen.getByRole('option', { name: 'Home' }).id)
-	fireEvent.keyDown(input, { key: 'ArrowDown' })
-	expect(screen.getByRole('option', { name: 'Ban List' })).toHaveAttribute('aria-selected', 'true')
+	expect(active()).toBe('Phantom Nightmare')
 })
 
 test('verify recently viewed cards and products show under day headings before anything is typed', () => {
@@ -367,19 +352,19 @@ test('verify enter opens the highlighted card and closes search', async () => {
 	expect(onClose).toHaveBeenCalled()
 })
 
-test('verify jump to destinations hide once something is typed', async () => {
+test('verify the history header hides once something is typed', async () => {
+	recordHistory()
 	mockSearch([])
 	const { input } = renderPalette()
 
 	fireEvent.change(input, { target: { value: 'ban' } })
 
-	expect(screen.queryByRole('listbox', { name: 'Jump to' })).not.toBeInTheDocument()
+	expect(screen.queryByRole('heading', { name: 'Recently viewed' })).not.toBeInTheDocument()
+	expect(screen.queryByRole('button', { name: 'Clear history' })).not.toBeInTheDocument()
 	expect(await screen.findByText(/No cards match/)).toBeInTheDocument()
 
 	fireEvent.change(input, { target: { value: '' } })
-	fireEvent.click(within(screen.getByRole('listbox', { name: 'Jump to' })).getByRole('option', { name: 'Ban List' }))
-
-	expect(screen.getByTestId('path')).toHaveTextContent('/ban_list')
+	expect(screen.getByRole('heading', { name: 'Recently viewed' })).toBeInTheDocument()
 })
 
 test('verify a skeleton holds the cards place while results load', async () => {
@@ -396,7 +381,6 @@ test('verify a skeleton holds the cards place while results load', async () => {
 	expect(listbox).toHaveAttribute('aria-busy', 'true')
 	expect(listbox.querySelectorAll('.search-palette__skeleton')).toHaveLength(5)
 	expect(screen.queryByRole('group', { name: 'Cards' })).not.toBeInTheDocument()
-	expect(screen.queryByRole('listbox', { name: 'Jump to' })).not.toBeInTheDocument()
 	expect(screen.queryByText(/No cards match/)).not.toBeInTheDocument()
 
 	await waitFor(() => expect(FetchHandler.handleFetch).toHaveBeenCalled())
@@ -411,7 +395,8 @@ test('verify clearing a search goes straight back to the history, with no skelet
 	recordHistory()
 	mockSearch()
 	const { input } = renderPalette()
-	const listbox = screen.getByRole('listbox', { name: 'Search results' })
+	// named for the history until something is typed
+	const listbox = screen.getByRole('listbox', { name: 'Recently viewed' })
 
 	fireEvent.change(input, { target: { value: 'dark magi' } })
 	await screen.findByRole('group', { name: 'Cards' })

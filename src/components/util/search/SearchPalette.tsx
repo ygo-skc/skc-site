@@ -2,7 +2,7 @@ import '../../../css/util/search-palette.css'
 
 import { CSSProperties, KeyboardEvent, MouseEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { generatePath, useNavigate } from 'react-router-dom'
-import { Button, Chip, Dialog, IconButton, InputBase, Typography, useMediaQuery, useTheme } from '@mui/material'
+import { Button, Dialog, IconButton, InputBase, Typography, useMediaQuery, useTheme } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import HistoryIcon from '@mui/icons-material/History'
@@ -19,26 +19,14 @@ import usePreventPagePan from './usePreventPagePan'
 import CardFrameRing from '../CardFrameRing'
 import highlight from './highlight'
 
-const DESTINATIONS = [
-	{ label: 'Home', to: AppRoutes.Home },
-	{ label: 'Ban List', to: AppRoutes.BanList },
-	{ label: 'Card Browse', to: AppRoutes.CardBrowse },
-	{ label: 'Product Browse', to: AppRoutes.ProductBrowse },
-	{ label: 'About', to: AppRoutes.About },
-]
-
 // gives the api a moment between keystrokes rather than firing a request per letter
 const SEARCH_DELAY_MS = 150
 
 // widths of the placeholder name lines, so the skeleton doesn't look like a ruled block
 const SKELETON_WIDTHS = [62, 48, 70, 55, 40]
 
-// a card from the search or the history, a product from the history, or a page shortcut - time is when a recent one was viewed
-type Option = { id: string; time?: string } & (
-	| { card: YGOCard.Deets; product?: never; destination?: never }
-	| { product: RecentProduct; card?: never; destination?: never }
-	| { destination: (typeof DESTINATIONS)[number]; card?: never; product?: never }
-)
+// a card from the search or the history, or a product from the history - time is when a recent one was viewed
+type Option = { id: string; time?: string } & ({ card: YGOCard.Deets; product?: never } | { product: RecentProduct; card?: never })
 
 // the api sends effects with html entities (bullets, quotes) - the preview renders text as is
 const previewCard = (card: YGOCard.Deets): YGOCard.Deets => ({ ...card, cardEffect: decodeHTML(card.cardEffect) })
@@ -51,15 +39,15 @@ type SearchPaletteProps = {
 }
 
 /*
- * Site wide search - cards by name or passcode. Before anything is typed it shows shortcuts to the main pages and the cards and
- * products viewed lately, under day headings. Desktop previews the highlighted card beside the list; phones go full screen with an
+ * Site wide search - cards by name or passcode. Before anything is typed it shows the cards and products viewed lately on this
+ * device, under day headings. Desktop previews the highlighted card beside the list; phones go full screen with an
  * inline peek per card instead
  */
 export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
 	const navigate = useNavigate()
 	const isPhone = useMediaQuery(useTheme().breakpoints.down('md'), { noSsr: true })
 	const listboxId = useId()
-	const jumpToId = `${listboxId}-jump`
+	const historyId = `${listboxId}-history`
 	// on phones the popup runs down behind the keyboard and toolbar, with the list padded so its last rows can scroll clear of them
 	const visibleArea = useVisualViewport(open && isPhone)
 	const listRef = useRef<HTMLUListElement>(null)
@@ -113,7 +101,7 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
 		}
 	}, [query])
 
-	// page shortcuts and the history are for an empty search - once typing starts the list is all cards
+	// the history is for an empty search - once typing starts the list is all cards
 	const isEmpty = query.trim() === ''
 	const isLoading = !isEmpty && query.trim() !== resultsTerm
 
@@ -133,24 +121,14 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
 		return isLoading || cards.length === 0 ? [] : [{ name: 'Cards', key: 'cards', options: cards.map((card) => ({ id: `${listboxId}-card-${card.cardID}`, card })) }]
 	}, [isEmpty, recents, isLoading, cards, listboxId])
 
-	// the page shortcuts come first, in their own row above the list
-	const jumpCount = isEmpty ? DESTINATIONS.length : 0
-	const options = useMemo(
-		() => [...DESTINATIONS.slice(0, jumpCount).map((destination): Option => ({ id: `${jumpToId}-${destination.to}`, destination })), ...groups.flatMap((group) => group.options)],
-		[jumpCount, groups, jumpToId]
-	)
+	const options = useMemo(() => groups.flatMap((group) => group.options), [groups])
+	const hasHistory = isEmpty && recents.length !== 0
 
-	// a new list starts on its first card or product - the page shortcuts only when there's nothing else.
-	// Adjusted during render, so the old row is never highlighted in the new list
+	// a new list starts on its first card or product. Adjusted during render, so the old row is never highlighted in the new list
 	const [listedOptions, setListedOptions] = useState<Option[]>()
 	if (listedOptions !== options) {
 		setListedOptions(options)
-		setActiveIndex(
-			Math.max(
-				0,
-				options.findIndex((option) => !option.destination)
-			)
-		)
+		setActiveIndex(0)
 		setPeekedId(undefined)
 	}
 
@@ -170,7 +148,7 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
 		scrollToActive.current = false
 
 		const list = listRef.current
-		const row = activeOption && !activeOption.destination ? document.getElementById(activeOption.id) : null
+		const row = activeOption ? document.getElementById(activeOption.id) : null
 		if (!list || !row) return
 
 		// the first row of a day brings its heading with it. scrolls only the list, so the page itself doesn't jump the way scrollIntoView can
@@ -193,13 +171,7 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
 
 	const choose = useCallback(
 		(option: Option) => {
-			navigate(
-				option.card
-					? generatePath(AppRoutes.Card, { cardId: option.card.cardID })
-					: option.product
-					? generatePath(AppRoutes.ProductInformation, { productId: option.product.id })
-					: option.destination.to
-			)
+			navigate(option.card ? generatePath(AppRoutes.Card, { cardId: option.card.cardID }) : generatePath(AppRoutes.ProductInformation, { productId: option.product.id }))
 			onClose()
 		},
 		[navigate, onClose]
@@ -209,30 +181,16 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
 		(event: KeyboardEvent<HTMLInputElement>) => {
 			if (options.length === 0) return
 
-			const onShortcut = activeIndex < jumpCount
-			const hasRows = options.length > jumpCount
-			const wrap = (index: number) => (index + options.length) % options.length
-
 			if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 				event.preventDefault()
 				scrollToActive.current = true
-				if (event.key === 'ArrowDown') {
-					// down from the shortcut row drops into the list
-					setActiveIndex(onShortcut && hasRows ? jumpCount : wrap(activeIndex + 1))
-				} else {
-					// up from the top of the list goes to the first shortcut, up from the shortcuts wraps to the bottom of the list
-					setActiveIndex(activeIndex === jumpCount && jumpCount !== 0 ? 0 : onShortcut && hasRows ? options.length - 1 : wrap(activeIndex - 1))
-				}
-			} else if (onShortcut && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
-				// the input is empty while the shortcuts show, so the caret has nowhere to go
-				event.preventDefault()
-				setActiveIndex((activeIndex + (event.key === 'ArrowRight' ? 1 : -1) + jumpCount) % jumpCount)
+				setActiveIndex((activeIndex + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length)
 			} else if (event.key === 'Enter' && activeOption !== undefined) {
 				event.preventDefault()
 				choose(activeOption)
 			}
 		},
-		[options.length, activeIndex, jumpCount, activeOption, choose]
+		[options.length, activeIndex, activeOption, choose]
 	)
 
 	const handleExited = useCallback(() => setQuery(''), [])
@@ -343,7 +301,7 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
 							role: 'combobox',
 							'aria-label': 'Search cards',
 							'aria-expanded': true,
-							'aria-controls': isEmpty ? `${jumpToId} ${listboxId}` : listboxId,
+							'aria-controls': listboxId,
 							'aria-autocomplete': 'list',
 							'aria-activedescendant': activeOption?.id,
 							enterKeyHint: 'go',
@@ -361,38 +319,36 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
 				)}
 			</div>
 
-			{isEmpty && (
-				<div className='search-palette__jump'>
-					<Typography id={`${jumpToId}-label`} variant='subtitle2' component='span' className='search-palette__jump-label'>
-						Jump to
-					</Typography>
-					{/* a second listbox for the combobox, so the arrow keys reach the shortcuts too */}
-					<div id={jumpToId} role='listbox' aria-labelledby={`${jumpToId}-label`} aria-orientation='horizontal' className='search-palette__jump-list'>
-						{options.slice(0, jumpCount).map((option, index) => (
-							<Chip
-								key={option.id}
-								id={option.id}
-								role='option'
-								aria-selected={index === activeIndex}
-								tabIndex={-1}
-								className='search-palette__jump-link'
-								label={option.destination?.label}
-								onMouseMove={(event) => hover(event, index)}
-								onClick={() => choose(option)}
-							/>
-						))}
-					</div>
-					{recents.length !== 0 && (
+			{/* nothing to preview (no history yet, no matches) - the list takes the whole width */}
+			<div className={`search-palette__body${options.length === 0 ? ' search-palette__body--list-only' : ''}${hasHistory ? ' search-palette__body--history' : ''}`}>
+				{/* says whose list this is - outside the listbox, since a listbox can only hold options */}
+				{hasHistory && (
+					<div className='search-palette__history'>
+						<span className='search-palette__history-icon' aria-hidden='true'>
+							<HistoryIcon />
+						</span>
+						<span className='search-palette__history-text'>
+							<Typography id={historyId} variant='h6' component='h2' className='search-palette__history-title'>
+								Recently viewed
+							</Typography>
+							<Typography variant='body2' component='p' className='search-palette__history-where'>
+								On this device
+							</Typography>
+						</span>
 						<Button className='search-palette__clear' onClick={clearHistory}>
 							Clear history
 						</Button>
-					)}
-				</div>
-			)}
-
-			{/* the preview column stays while a page shortcut is highlighted (they have no preview), so the list keeps its width */}
-			<div className={`search-palette__body${options.some((option) => !option.destination) ? '' : ' search-palette__body--list-only'}`}>
-				<ul ref={listRef} id={listboxId} role='listbox' aria-label='Search results' aria-busy={isLoading} className='search-palette__list'>
+					</div>
+				)}
+				<ul
+					ref={listRef}
+					id={listboxId}
+					role='listbox'
+					aria-label={hasHistory ? undefined : 'Search results'}
+					aria-labelledby={hasHistory ? historyId : undefined}
+					aria-busy={isLoading}
+					className='search-palette__list'
+				>
 					{isLoading && (
 						<li role='none' aria-hidden='true' className='search-palette__loading'>
 							<Typography variant='subtitle2' component='div' className='search-palette__label'>

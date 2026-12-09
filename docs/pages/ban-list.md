@@ -5,7 +5,7 @@ Shows one ban list for a format (TCG or Master Duel): which cards are Forbidden,
 ## Route
 
 - **URL:** `/ban_list` and `/ban_list/:specifiedFormat` (`AppRoutes.BanList`), e.g. `/ban_list/TCG`, `/ban_list/MD`.
-- **Reached from:** the nav's Ban List link, the `g` `b` shortcut, and the search popup's Jump to pills.
+- **Reached from:** the nav's Ban List link, and the `g` `b` shortcut.
 - **Breadcrumb:** Home › Ban List.
 - The format is read case-insensitively; anything unknown opens TCG ([`getValidFormat`](../../src/helper/BanListUtil.ts)). Duel Links isn't supported anymore, so `/ban_list/DL` opens TCG too.
 - The page keeps the URL in step with the format through the router (`navigate(..., { replace: true })`), only when the path differs - `/ban_list` becomes `/ban_list/TCG`, and switching to Master Duel becomes `/ban_list/MD`. The list's date isn't in the URL.

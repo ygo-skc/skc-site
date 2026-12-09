@@ -5,7 +5,7 @@ import AppRoutes from '../../helper/AppRoutes'
 import { isTyping } from '../../helper/Keyboard'
 import { useShortcutsPreference } from './ShortcutsPreference'
 
-// g, then one of these - the same pages as search's "Jump to" pills. Settings lists them too
+// g, then one of these - the main pages. Settings lists them too
 export const GO_TO_SHORTCUTS: Record<string, { to: AppRoutes; page: string }> = {
 	h: { to: AppRoutes.Home, page: 'Home' },
 	b: { to: AppRoutes.BanList, page: 'Ban List' },

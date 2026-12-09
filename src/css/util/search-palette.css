@@ -106,7 +106,7 @@
 	overscroll-behavior: contain;
 }
 
-/* nothing in the list to preview (page shortcuts only, or no matches) - the list takes the whole width */
+/* nothing in the list to preview (no history yet, or no matches) - the list takes the whole width */
 .search-palette__body--list-only {
 	grid-template-columns: minmax(0, 1fr);
 }
@@ -123,43 +123,60 @@
 	color: var(--capsule-text);
 }
 
-/* page shortcuts as grey pills under the field - they wrap rather than scroll, since phones cancel drags outside the list */
-.search-palette__jump {
-	display: flex;
-	flex: none;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px;
-	padding: 10px 16px 10px 20px;
-	border-bottom: 1px solid var(--palette-line);
+/* the history's header, over the list beside the preview - the preview spans both rows so its top lines up with the header's */
+.search-palette__body--history {
+	grid-template-rows: auto minmax(0, 1fr);
 }
 
-.search-palette__jump-label.MuiTypography-root {
-	margin: 0 4px 0 0;
+.search-palette__body--history .search-palette__preview {
+	grid-row: 1 / -1;
+	grid-column: 2;
+}
+
+.search-palette__history {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 14px 12px 6px 20px;
+}
+
+.search-palette__history-icon {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: var(--palette-tint);
 	color: var(--palette-muted);
 }
 
-.search-palette__jump-list {
-	display: flex;
+.search-palette__history-icon .MuiSvgIcon-root {
+	font-size: 22px;
+}
+
+.search-palette__history-text {
+	display: grid;
 	flex: 1;
-	flex-wrap: wrap;
-	gap: 8px;
+	min-width: 0;
 }
 
-.search-palette__jump .search-palette__jump-link.MuiChip-root {
+.search-palette__history .MuiTypography-root {
 	margin: 0;
-	cursor: pointer;
 }
 
-/* the highlighted shortcut is the same solid accent pill as a highlighted row */
-.search-palette:not(.MuiDialog-paperFullScreen) .search-palette__jump-link[aria-selected='true'].MuiChip-root {
-	background: var(--accent-text);
-	color: var(--on-accent);
+/* near-black - the theme's h6 is muted */
+.search-palette__history .search-palette__history-title.MuiTypography-root {
+	color: var(--capsule-text);
 }
 
-.search-palette__jump .search-palette__clear.MuiButton-root {
-	min-height: 32px;
-	margin-left: auto;
+.search-palette__history .search-palette__history-where.MuiTypography-root {
+	color: var(--palette-muted);
+}
+
+.search-palette__history .search-palette__clear.MuiButton-root {
+	flex: none;
+	min-height: 36px;
 	border-radius: 999px;
 	color: var(--accent-text);
 }
@@ -452,20 +469,13 @@
 	margin-left: 4px;
 }
 
-.search-palette.MuiDialog-paperFullScreen .search-palette__jump {
-	padding: 6px 12px 10px 16px;
+.search-palette.MuiDialog-paperFullScreen .search-palette__history {
+	padding: 10px 6px 8px 16px;
 }
 
 /* a full size tap target, like close */
-.search-palette.MuiDialog-paperFullScreen .search-palette__jump .search-palette__clear.MuiButton-root {
+.search-palette.MuiDialog-paperFullScreen .search-palette__history .search-palette__clear.MuiButton-root {
 	min-height: 44px;
-}
-
-/* phones put the label over the pills, so a second line of pills doesn't leave it floating in a column of its own -
- * clear history joins the label's line rather than taking one of its own */
-.search-palette.MuiDialog-paperFullScreen .search-palette__jump-list {
-	flex-basis: 100%;
-	order: 1;
 }
 
 .search-palette.MuiDialog-paperFullScreen .search-palette__row {
