@@ -203,7 +203,7 @@ const Trends = () => {
 							{top.map((item, index) => (
 								<li key={item.id} className={index === 0 ? 'trending__row trending__row--first' : 'trending__row'}>
 									<Link to={item.link} className='trending__row-link'>
-										<Typography variant='subtitle2' component='span' className='trending__rank'>
+										<Typography variant='h5' component='span' className='trending__rank'>
 											{index + 1}
 										</Typography>
 										<CardFrameRing cardColor={item.color}>

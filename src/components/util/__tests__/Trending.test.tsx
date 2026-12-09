@@ -55,6 +55,8 @@ test('verify the top card is spotlighted and also listed as rank 1 for narrow la
 	expect(rows[0]).toHaveClass('trending__row--first')
 	expect(within(rows[0]).getByRole('link')).toHaveAttribute('href', '/card/14558127')
 	expect(within(rows[1]).getByText('Pendulum Effect · 1973 hits')).toBeInTheDocument()
+	// ranks read like chart numbers
+	expect(within(rows[1]).getByText('2')).toHaveClass('MuiTypography-h5')
 	// the rows ring their art in the card's frame colour
 	expect(rows[1].querySelector('.card-frame-ring')).toHaveClass('pendulum-effect-ygo-card-style')
 })

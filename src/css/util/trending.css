@@ -71,8 +71,7 @@
 .trending .trending__empty,
 .trending .trending__meta,
 .trending .trending__detail,
-.trending .trending__stat-label,
-.trending .trending__rank {
+.trending .trending__stat-label {
 	color: var(--capsule-muted);
 }
 
@@ -227,9 +226,12 @@
 	display: block;
 }
 
-.trending__rank.MuiTypography-root {
-	width: 18px;
+/* chart numbers, like the app store's top charts - near-black (the theme's h5 is muted), right-aligned so 9 and 10 end together */
+.trending .trending__rank.MuiTypography-root {
+	width: 1.4em;
 	flex-shrink: 0;
+	color: var(--capsule-text);
+	text-align: end;
 }
 
 .trending__thumb {
