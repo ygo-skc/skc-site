@@ -375,6 +375,10 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
 		)
 	}
 
+	// on phones a touch on a row of picks lets go of the field: iOS won't swipe the rows sideways while it's focused (even with no
+	// keyboard up), and the keyboard closing as the reader turns to the picks is how Spotlight behaves
+	const releaseField = isPhone ? () => inputRef.current?.blur() : undefined
+
 	// a picked card as an art tile - the reason it was picked is read out with it, and shown in the preview
 	const renderPick = (option: Option, index: number) => (
 		<li key={option.id} role='none' className='search-palette__pick'>
@@ -502,7 +506,7 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
 						{picks.length !== 0 ? (
 							<>
 								{cardPicks.length !== 0 && (
-									<ul id={picksId} role='listbox' aria-orientation='horizontal' aria-labelledby={picksTitleId} className='search-palette__strip'>
+									<ul id={picksId} role='listbox' aria-orientation='horizontal' aria-labelledby={picksTitleId} className='search-palette__strip' onTouchStart={releaseField}>
 										{cardPicks.map((option, index) => renderPick(option, index))}
 									</ul>
 								)}
@@ -511,7 +515,14 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
 										<Typography id={archetypesTitleId} variant='subtitle2' component='h3' className='search-palette__archetypes-title'>
 											Archetypes
 										</Typography>
-										<ul id={archetypesId} role='listbox' aria-orientation='horizontal' aria-labelledby={archetypesTitleId} className='search-palette__chips'>
+										<ul
+											id={archetypesId}
+											role='listbox'
+											aria-orientation='horizontal'
+											aria-labelledby={archetypesTitleId}
+											className='search-palette__chips'
+											onTouchStart={releaseField}
+										>
 											{archetypePicks.map((option, index) => renderArchetype(option, cardPicks.length + index))}
 										</ul>
 									</>

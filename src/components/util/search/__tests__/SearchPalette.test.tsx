@@ -187,6 +187,29 @@ test('verify cards picked from the history show as a strip above it, leaving out
 	expect(input.getAttribute('aria-controls')).toBe(`${strip.id} ${screen.getByRole('listbox', { name: 'Recently viewed' }).id}`)
 })
 
+test('verify touching the picks on a phone lets go of the field, so the keyboard closes and the rows can swipe', async () => {
+	mockPhone(true)
+	recordHistory()
+	mockPicks()
+	const { input } = renderPalette()
+
+	const strip = await screen.findByRole('listbox', { name: 'Picked for you' })
+	expect(input).toHaveFocus()
+
+	fireEvent.touchStart(within(strip).getByRole('option', { name: 'Chronicle Magician' }))
+	expect(input).not.toHaveFocus()
+})
+
+test('verify touching the picks on desktop keeps the field focused', async () => {
+	recordHistory()
+	mockPicks()
+	const { input } = renderPalette()
+
+	const strip = await screen.findByRole('listbox', { name: 'Picked for you' })
+	fireEvent.touchStart(within(strip).getByRole('option', { name: 'Chronicle Magician' }))
+	expect(input).toHaveFocus()
+})
+
 test('verify the strip holds its place with placeholders while the picks load', () => {
 	recordHistory()
 	renderPalette()
