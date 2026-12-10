@@ -23,6 +23,8 @@ export const SKC_SUGGESTION_ENDPOINTS = {
 	productCardSuggestions: `${SKC_SUGGESTION_HOST_NAME}/api/v1/suggestions/product`,
 	trending: `${SKC_SUGGESTION_HOST_NAME}/api/v1/suggestions/trending`,
 	archetype: `${SKC_SUGGESTION_HOST_NAME}/api/v2/suggestions/archetype`,
+	// + /{cardId}/mechanics
+	cardAnalysis: `${SKC_SUGGESTION_HOST_NAME}/api/v1/analysis/card`,
 }
 
 // Heart API

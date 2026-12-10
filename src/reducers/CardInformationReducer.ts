@@ -1,4 +1,5 @@
 import { Crumbs } from '../components/header-footer/Breadcrumb'
+import { CardMechanics } from '../components/card/card-information/cardMechanics'
 
 type CardSuggestions = Omit<YGOCard.Suggestion, 'card' | 'relevantArchetypes' | 'materialArchetypes' | 'referencedArchetypes'> & Omit<YGOCard.Support, 'card'>
 
@@ -18,6 +19,8 @@ type CardInformationState = {
 	// every TCG / Master Duel list's date, newest first - the reach of the card's ban history, and whether it's on the current list.
 	// undefined while loading, empty if the request failed
 	banListDates: { TCG?: string[]; MD?: string[] }
+	// beta: the suggestion engine's breakdown of the card's text - undefined while loading, null if the request failed
+	mechanics?: CardMechanics | null
 }
 
 export enum CardInformationType {
@@ -27,6 +30,7 @@ export enum CardInformationType {
 	FETCH_SUGGESTIONS_ERROR,
 	FETCH_SUPPORT_ERROR,
 	UPDATE_BAN_LIST_DATES,
+	UPDATE_MECHANICS,
 }
 
 type CardInformationAction =
@@ -52,6 +56,10 @@ type CardInformationAction =
 			type: CardInformationType.UPDATE_BAN_LIST_DATES
 			format: 'TCG' | 'MD'
 			dates: string[]
+	  }
+	| {
+			type: CardInformationType.UPDATE_MECHANICS
+			mechanics: CardMechanics | null
 	  }
 
 export function cardInformationReducer(state: CardInformationState, action: CardInformationAction): CardInformationState {
@@ -97,5 +105,7 @@ export function cardInformationReducer(state: CardInformationState, action: Card
 				...state,
 				banListDates: { ...state.banListDates, [action.format]: [...action.dates].sort((a, b) => b.localeCompare(a)) },
 			}
+		case CardInformationType.UPDATE_MECHANICS:
+			return { ...state, mechanics: action.mechanics }
 	}
 }

@@ -12,6 +12,8 @@ import { cardGlance, FormatHistory, monthYear, plural, Printing, relativeDays, s
 import RarityChip from './RarityChip'
 import BanStatusChip from './BanStatusChip'
 import ArchetypeChip from '../../util/ArchetypeChip'
+import CardMechanicsGroup from './CardMechanicsGroup'
+import { CardMechanics } from './cardMechanics'
 
 const COPIED_FEEDBACK_MS = 2000
 
@@ -103,13 +105,24 @@ type CardInformationHeaderProps = {
 	archetypes: Set<string>
 	isFetchingArchetypes: boolean
 	banListDates: { TCG?: string[]; MD?: string[] }
+	// beta - undefined while loading, null leaves the group out
+	mechanics?: CardMechanics | null
 }
 
 /*
  * white sheet: the card (rcl's art and YGOCard, unchanged) beside the eyebrow, name and archetypes,
  * then "At a glance" - the printing history and each format's ban lists as white grouped lists on a grey tile
  */
-const CardInformationHeader: FC<CardInformationHeaderProps> = ({ card, isFetchingCardData, productInfo, restrictionInfo, archetypes, isFetchingArchetypes, banListDates }) => {
+const CardInformationHeader: FC<CardInformationHeaderProps> = ({
+	card,
+	isFetchingCardData,
+	productInfo,
+	restrictionInfo,
+	archetypes,
+	isFetchingArchetypes,
+	banListDates,
+	mechanics = null,
+}) => {
 	const glance = useMemo(() => cardGlance(productInfo, restrictionInfo, banListDates), [productInfo, restrictionInfo, banListDates])
 
 	return (
@@ -231,6 +244,8 @@ const CardInformationHeader: FC<CardInformationHeaderProps> = ({ card, isFetchin
 							)}
 						</ul>
 					)}
+
+					<CardMechanicsGroup mechanics={mechanics} />
 
 					<Typography variant='subtitle1' component='h2' className='card-info-header__group-heading'>
 						Ban status

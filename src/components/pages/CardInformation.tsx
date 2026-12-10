@@ -6,6 +6,7 @@ import FetchHandler from '../../helper/FetchHandler'
 import * as DownstreamServices from '../../helper/DownstreamServices'
 import { cardInformationReducer, CardInformationType } from '../../reducers/CardInformationReducer'
 import { recordCardView } from '../../helper/RecentlyViewed'
+import { CardMechanics } from '../card/card-information/cardMechanics'
 
 import Breadcrumb from '../header-footer/Breadcrumb'
 import { useHistoryEntryReducer } from '../util/useHistoryEntry'
@@ -15,10 +16,10 @@ import CardSuggestions from '../card/suggestion/CardSuggestions'
 import CardBanListInformation from '../card/card-information/CardBanListInformation'
 import CardDetailsTabs from '../card/card-information/CardDetailsTabs'
 
-// the card, its suggestions and support, and both formats' list dates have all answered (or failed), so coming back to it can show it
-// without fetching again
-const isSettled = ({ isFetchingCardData, isFetchingSuggestions, isFetchingSupport, banListDates }: ReturnType<typeof cardInformationReducer>) =>
-	!isFetchingCardData && !isFetchingSuggestions && !isFetchingSupport && banListDates.TCG !== undefined && banListDates.MD !== undefined
+// the card, its suggestions and support, both formats' list dates and its mechanics have all answered (or failed), so coming back to it
+// can show it without fetching again
+const isSettled = ({ isFetchingCardData, isFetchingSuggestions, isFetchingSupport, banListDates, mechanics }: ReturnType<typeof cardInformationReducer>) =>
+	!isFetchingCardData && !isFetchingSuggestions && !isFetchingSupport && banListDates.TCG !== undefined && banListDates.MD !== undefined && mechanics !== undefined
 
 const CardInformation = () => {
 	// each card gets its own mount (see Routes), so the id from the URL doesn't change while the page is up
@@ -102,6 +103,17 @@ const CardInformation = () => {
 			})
 		})
 
+		// beta - a failure (some cards answer 404) just leaves the header's Mechanics group out
+		FetchHandler.handleFetch(
+			`${DownstreamServices.SKC_SUGGESTION_ENDPOINTS.cardAnalysis}/${cardId}/mechanics`,
+			(mechanics: CardMechanics) => {
+				cardInformationDispatch({ type: CardInformationType.UPDATE_MECHANICS, mechanics })
+			},
+			false
+		)?.catch(() => {
+			cardInformationDispatch({ type: CardInformationType.UPDATE_MECHANICS, mechanics: null })
+		})
+
 		// each format's list dates, so the ban history can say how far back it reaches and whether the card is on the current list -
 		// without them the page just leaves those out
 		for (const format of ['TCG', 'MD'] as const) {
@@ -139,6 +151,7 @@ const CardInformation = () => {
 				archetypes={state.archetypes}
 				isFetchingArchetypes={state.isFetchingSuggestions}
 				banListDates={state.banListDates}
+				mechanics={state.mechanics}
 			/>
 
 			<CardDetailsTabs

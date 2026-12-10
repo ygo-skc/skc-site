@@ -1,0 +1,262 @@
+/* beta: the card's mechanics as a group in the header's At a glance tile - rows from card-information-header.css */
+
+/* "Mechanics", the Beta chip and the note's info button, spaced like the tile's other group headings */
+.card-mechanics__heading {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 6px 4px 0;
+}
+
+.card-mechanics__heading .MuiTypography-root {
+	margin: 0;
+}
+
+.card-mechanics__beta.MuiChip-root {
+	margin: 0;
+	background: color-mix(in srgb, var(--accent) 10%, #fff);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, #fff);
+	color: var(--accent-text);
+	height: 26px;
+}
+
+.card-mechanics__info.MuiIconButton-root {
+	width: 32px;
+	height: 32px;
+	margin-left: -4px;
+	color: var(--capsule-muted);
+}
+
+.card-mechanics__info .MuiSvgIcon-root {
+	font-size: 20px;
+}
+
+/* chips sit beside the label and wrap under themselves, not under it */
+.card-info-header__value.card-mechanics__value {
+	flex: 1 1 0;
+}
+
+/* 32px chips pulled in like the ban status chip, so a row of them stays the 48px of the tile's other rows */
+.card-mechanics__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: -2px 0;
+	padding: 0;
+	list-style: none;
+}
+
+.card-mechanics__chips .MuiChip-root {
+	margin: 0;
+}
+
+.card-mechanics__chips .MuiChip-icon {
+	font-size: 16px;
+	color: inherit;
+}
+
+/* the materials as white tokens in a purple tinted capsule, like Card Browse's criteria groups - rounded rather than a pill so it still reads
+ * as one shape when it wraps. the tint stops at 10% so the "+" in --accent-text keeps 4.5:1 */
+.card-mechanics__materials {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	max-width: 100%;
+	margin-block: -4px;
+	padding: 4px;
+	border-radius: 20px;
+	background: color-mix(in srgb, var(--accent) 10%, var(--capsule-track));
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.card-mechanics__materials .card-mechanics__material.MuiChip-root {
+	max-width: none;
+	margin: 0;
+	background: var(--capsule-lens);
+	box-shadow: 0 0 0 1px var(--capsule-edge);
+	/* long material lines wrap inside the token rather than being cut short */
+	height: auto;
+	min-height: 32px;
+}
+
+.card-mechanics__materials .card-mechanics__material .MuiChip-label {
+	white-space: normal;
+}
+
+.card-mechanics__plus.MuiTypography-root {
+	padding: 0 2px;
+	color: var(--accent-text);
+}
+
+/* the rows under Effects (the whole card's tags, or the picked effect's text, options and tags) hang off it like a file tree: no dividers
+ * between them, the labels indented past a 2px hairline that runs down from "Effects" and turns into each label. the lines are drawn on the
+ * labels and clipped to each row, so they meet the label whether it sits beside its value or (phones) above it */
+.card-info-header__row.card-mechanics__parent,
+.card-info-header__row.card-mechanics__child {
+	position: relative;
+	overflow: hidden;
+}
+
+li.card-info-header__row.card-mechanics__child {
+	border-top: 0;
+}
+
+.card-mechanics__parent > .card-info-header__label,
+.card-mechanics__child > .card-info-header__label {
+	position: relative;
+}
+
+.card-info-header .card-mechanics__child > .card-info-header__label {
+	box-sizing: border-box;
+	padding-left: 20px;
+}
+
+/* down from under "Effects", the line every child hangs off, each curving into its label with the same soft corner (╰) */
+.card-mechanics__parent > .card-info-header__label::after,
+.card-mechanics__child > .card-info-header__label::before,
+.card-mechanics__child > .card-info-header__label::after {
+	content: '' / '';
+	position: absolute;
+	left: 4px;
+}
+
+.card-mechanics__parent > .card-info-header__label::after {
+	top: calc(100% + 4px);
+	height: 100vh;
+	border-left: 2px solid var(--capsule-edge);
+}
+
+/* the line through the row, clipped to it */
+.card-mechanics__child > .card-info-header__label::before {
+	top: -100vh;
+	bottom: -100vh;
+	border-left: 2px solid var(--capsule-edge);
+}
+
+/* the curve into the label, its bottom edge level with the label's middle */
+.card-mechanics__child > .card-info-header__label::after {
+	top: calc(50% - 12px);
+	width: 12px;
+	height: 13px;
+	border-bottom: 2px solid var(--capsule-edge);
+	border-left: 2px solid var(--capsule-edge);
+	border-bottom-left-radius: 10px;
+}
+
+/* the line stops where the last curve starts */
+.card-mechanics__child:last-child > .card-info-header__label::before {
+	bottom: calc(50% + 10px);
+}
+
+.card-mechanics__parent:last-child > .card-info-header__label::after {
+	display: none;
+}
+
+/* the picked effect's text, tinted so it reads as the row the others describe */
+.card-mechanics__text-row {
+	background: color-mix(in srgb, var(--accent) 5%, #fff);
+}
+
+/* summoning conditions one to a line, each over its own tags */
+.card-mechanics__conditions {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.card-mechanics__conditions .card-mechanics__chips {
+	margin: 6px 0 0;
+}
+
+.card-mechanics__bullets,
+.card-mechanics__modes {
+	margin: 4px 0 0;
+	padding-left: 1.2em;
+}
+
+.card-mechanics__modes {
+	margin: 0;
+}
+
+/* each option over its own tags */
+.card-mechanics__modes > li + li {
+	margin-top: 10px;
+}
+
+.card-mechanics__modes .card-mechanics__chips {
+	margin: 6px 0 0;
+}
+
+.card-mechanics__bullets li::marker {
+	content: '● ' / '';
+	color: var(--capsule-muted);
+}
+
+/* All | Effect 1 | Effect 2 - a grey track with a white lens under the pick, like the tray's filter; swipes on narrow phones */
+.card-mechanics__switch.MuiToggleButtonGroup-root {
+	max-width: 100%;
+	overflow-x: auto;
+	gap: 2px;
+	padding: 3px;
+	border-radius: 999px;
+	background: var(--capsule-track);
+	scrollbar-width: none;
+}
+
+.card-mechanics__switch .card-mechanics__switch-option.MuiToggleButton-root {
+	flex: none;
+	min-height: 32px;
+	padding: 0 12px;
+	border: 0;
+	border-radius: 999px;
+	color: var(--capsule-text);
+	white-space: nowrap;
+	transition: none;
+}
+
+.card-mechanics__switch .card-mechanics__switch-option.Mui-selected,
+.card-mechanics__switch .card-mechanics__switch-option.Mui-selected:hover {
+	background: var(--capsule-lens);
+	box-shadow: 0 0 0 1px var(--capsule-edge);
+	color: var(--capsule-text);
+}
+
+/* inside the track's scroller, which clips a ring drawn outside */
+.card-mechanics__switch .card-mechanics__switch-option.Mui-focusVisible {
+	outline: 2px solid var(--accent);
+	outline-offset: -2px;
+}
+
+@media (max-width: 599.95px) {
+	/* phones: the value gets the row's width, any note (Fusion...) going under it like the ban status rows' */
+	.card-info-header__value.card-mechanics__value {
+		flex-basis: 100%;
+	}
+
+	/* the label sits over its value, so the whole child row steps in past the line */
+	.card-info-header__row.card-mechanics__child {
+		padding-left: 36px;
+	}
+
+	.card-info-header .card-mechanics__child > .card-info-header__label {
+		padding-left: 0;
+	}
+
+	.card-mechanics__child > .card-info-header__label::after,
+	.card-mechanics__child > .card-info-header__label::before {
+		left: -16px;
+	}
+
+	/* the switcher steps in with them, so the line runs down past it */
+	.card-mechanics__parent > .card-mechanics__value {
+		padding-left: 20px;
+	}
+
+	/* a finger's height */
+	.card-mechanics__switch .card-mechanics__switch-option.MuiToggleButton-root {
+		min-height: 40px;
+	}
+}
