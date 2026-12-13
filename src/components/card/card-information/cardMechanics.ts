@@ -5,7 +5,7 @@ export type MechanicsMode = { text: string; tags: string[] }
 export type MechanicsEffect = {
 	text: string
 	tags: string[]
-	// 'hard-opt' / 'soft-opt'
+	// 'hard-opt' / 'soft-opt' / 'shared-1' / 'each-hopt'
 	frequency?: string
 	// what the effect stops (Ash Blossom: search, mill...)
 	counters?: string[]
@@ -63,6 +63,7 @@ const TAG_LABELS: Record<string, string> = {
 	'ss-from-hand': 'Summons from the hand',
 	'ss-from-gy': 'Summons from the GY',
 	'ss-from-ed': 'Summons from the Extra Deck',
+	'ss-from-banished': 'Summons from banishment',
 	'ss-self': 'Summons itself',
 	'token-generation': 'Makes Tokens',
 	'token-stats': 'Token stats',
@@ -82,12 +83,41 @@ const TAG_LABELS: Record<string, string> = {
 	'summoning-condition': 'Summoning condition',
 }
 
-const FREQUENCY_LABELS: Record<string, string> = { 'hard-opt': 'Hard once per turn', 'soft-opt': 'Once per turn' }
+// the tagger's frequencies (skc-ai effect-tagger) - shared-1: only 1 of the listed effects a turn; each-hopt: each listed
+// effect once a turn
+const FREQUENCY_LABELS: Record<string, string> = {
+	'hard-opt': 'Hard once per turn',
+	'soft-opt': 'Once per turn',
+	'shared-1': 'Once per turn, one of these',
+	'each-hopt': 'Each hard once per turn',
+}
 
 export const EXTRA_DECK_TYPES = new Set(['Fusion', 'Synchro', 'Xyz', 'Link'])
 
-// a tag the site has no name for yet reads as its slug in words, so a new one from the engine never shows raw
-export const tagLabel = (tag: string) => TAG_LABELS[tag] ?? (tag.charAt(0).toUpperCase() + tag.slice(1)).replace(/[-_]/g, ' ')
+// the engine's short forms, spelled out when a tag the site has no name for yet is read as words
+const ABBREVIATIONS: Record<string, string> = {
+	ss: 'Special Summons',
+	gy: 'GY',
+	ed: 'Extra Deck',
+	atk: 'ATK',
+	def: 'DEF',
+	lp: 'LP',
+	opt: 'once per turn',
+	hopt: 'hard once per turn',
+	alt: 'alternate',
+}
+
+// a tag the site has no name for yet reads as its slug in words ('banish-from-gy' -> 'Banish from GY'), so a new one from the engine
+// never shows raw
+export const tagLabel = (tag: string) => {
+	if (TAG_LABELS[tag] !== undefined) return TAG_LABELS[tag]
+	const words = tag
+		.split(/[-_]/)
+		.filter((word) => word.length !== 0)
+		.map((word) => ABBREVIATIONS[word] ?? word)
+		.join(' ')
+	return words.charAt(0).toUpperCase() + words.slice(1)
+}
 
 export const frequencyLabel = (frequency: string) => FREQUENCY_LABELS[frequency] ?? tagLabel(frequency)
 

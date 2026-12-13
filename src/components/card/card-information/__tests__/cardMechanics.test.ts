@@ -11,7 +11,19 @@ const ash: MechanicsEffect = {
 test('tags read in plain words, and one the site doesn’t know yet still reads as words', () => {
 	expect(tagLabel('ss-from-deck')).toBe('Summons from the Deck')
 	expect(tagLabel('brand-new-tag')).toBe('Brand new tag')
+	// the engine's short forms spelled out
+	expect(tagLabel('ss-from-banished')).toBe('Summons from banishment')
+	expect(tagLabel('ss-from-pendulum-zone')).toBe('Special Summons from pendulum zone')
+	expect(tagLabel('banish-from-gy')).toBe('Banish from GY')
+	expect(tagLabel('return-to-ed')).toBe('Return to Extra Deck')
+	expect(tagLabel('atk-def-swap')).toBe('ATK DEF swap')
+	expect(tagLabel('lp-gain')).toBe('LP gain')
+	expect(tagLabel('alt-win-condition')).toBe('Alternate win condition')
+	expect(tagLabel('extra-opt')).toBe('Extra once per turn')
+	expect(tagLabel('extra-hopt')).toBe('Extra hard once per turn')
 	expect(frequencyLabel('hard-opt')).toBe('Hard once per turn')
+	expect(frequencyLabel('shared-1')).toBe('Once per turn, one of these')
+	expect(frequencyLabel('each-hopt')).toBe('Each hard once per turn')
 })
 
 test('a Normal card, or one with no effects, has no effects', () => {
