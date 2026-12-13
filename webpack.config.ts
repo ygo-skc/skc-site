@@ -69,7 +69,8 @@ function config(env: any, argv: { mode?: string }) {
 			new CopyWebpackPlugin({
 				patterns: [
 					{ from: 'public/Img', to: 'assets' },
-					{ from: 'public/robots.txt', to: 'robots.txt' },
+					// only prod is indexed - dev hosts would show up as copies of it
+					{ from: e === 'prod' ? 'public/robots.txt' : 'public/robots.dev.txt', to: 'robots.txt' },
 				],
 			}),
 			new webpack.DefinePlugin({

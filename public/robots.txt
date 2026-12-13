@@ -1,4 +1,6 @@
-# Search engines can index the site. AI crawlers (model training, AI search and assistants) and agents can't.
+# Search engines can index the site. AI crawlers that honour robots.txt (model training, AI-only search, assistants) can't.
+# Out of reach here: Google AI Overviews and Bing Copilot answer from the search crawls, and agents that send a browser's
+# User-Agent never match a group.
 
 User-agent: GPTBot
 User-agent: ChatGPT-User
@@ -7,7 +9,9 @@ User-agent: ClaudeBot
 User-agent: Claude-User
 User-agent: Claude-SearchBot
 User-agent: anthropic-ai
+User-agent: Claude-Web
 User-agent: Google-Extended
+User-agent: Google-CloudVertexBot
 User-agent: Applebot-Extended
 User-agent: PerplexityBot
 User-agent: Perplexity-User
