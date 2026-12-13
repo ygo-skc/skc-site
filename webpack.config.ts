@@ -67,7 +67,10 @@ function config(env: any, argv: { mode?: string }) {
 		plugins: [
 			new HtmlWebpackPlugin({ template: './public/index.html', filename: 'index.html', inject: 'body' }),
 			new CopyWebpackPlugin({
-				patterns: [{ from: 'public/Img', to: 'assets' }],
+				patterns: [
+					{ from: 'public/Img', to: 'assets' },
+					{ from: 'public/robots.txt', to: 'robots.txt' },
+				],
 			}),
 			new webpack.DefinePlugin({
 				'process.env.REACT_APP_API_HOST': JSON.stringify(environment[e].REACT_APP_API_HOST),
