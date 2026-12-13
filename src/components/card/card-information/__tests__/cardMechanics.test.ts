@@ -22,8 +22,9 @@ test('tags read in plain words, and one the site doesn’t know yet still reads 
 	expect(tagLabel('extra-opt')).toBe('Extra once per turn')
 	expect(tagLabel('extra-hopt')).toBe('Extra hard once per turn')
 	expect(frequencyLabel('hard-opt')).toBe('Hard once per turn')
-	expect(frequencyLabel('shared-1')).toBe('Once per turn, one of these')
-	expect(frequencyLabel('each-hopt')).toBe('Each hard once per turn')
+	expect(frequencyLabel('shared-1')).toBe('Shared once per turn')
+	// the same rule as hard-opt, worded once for a list of effects
+	expect(frequencyLabel('each-hopt')).toBe('Hard once per turn')
 })
 
 test('a Normal card, or one with no effects, has no effects', () => {

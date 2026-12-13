@@ -83,13 +83,13 @@ const TAG_LABELS: Record<string, string> = {
 	'summoning-condition': 'Summoning condition',
 }
 
-// the tagger's frequencies (skc-ai effect-tagger) - shared-1: only 1 of the listed effects a turn; each-hopt: each listed
-// effect once a turn
+// the tagger's frequencies (skc-ai effect-tagger), read beside one picked effect - shared-1: using one of the listed effects uses up
+// the others that turn; each-hopt: each listed effect once a turn, the same rule as hard-opt worded once for the list
 const FREQUENCY_LABELS: Record<string, string> = {
 	'hard-opt': 'Hard once per turn',
 	'soft-opt': 'Once per turn',
-	'shared-1': 'Once per turn, one of these',
-	'each-hopt': 'Each hard once per turn',
+	'shared-1': 'Shared once per turn',
+	'each-hopt': 'Hard once per turn',
 }
 
 export const EXTRA_DECK_TYPES = new Set(['Fusion', 'Synchro', 'Xyz', 'Link'])
