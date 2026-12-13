@@ -16,10 +16,16 @@ import CardSuggestions from '../card/suggestion/CardSuggestions'
 import CardBanListInformation from '../card/card-information/CardBanListInformation'
 import CardDetailsTabs from '../card/card-information/CardDetailsTabs'
 
-// the card, its suggestions and support, both formats' list dates and its mechanics have all answered (or failed), so coming back to it
-// can show it without fetching again
-const isSettled = ({ isFetchingCardData, isFetchingSuggestions, isFetchingSupport, banListDates, mechanics }: ReturnType<typeof cardInformationReducer>) =>
-	!isFetchingCardData && !isFetchingSuggestions && !isFetchingSupport && banListDates.TCG !== undefined && banListDates.MD !== undefined && mechanics !== undefined
+// the card, its suggestions, support and similar cards, both formats' list dates and its mechanics have all answered (or failed), so
+// coming back to it can show it without fetching again
+const isSettled = ({ isFetchingCardData, isFetchingSuggestions, isFetchingSupport, banListDates, mechanics, similar }: ReturnType<typeof cardInformationReducer>) =>
+	!isFetchingCardData &&
+	!isFetchingSuggestions &&
+	!isFetchingSupport &&
+	banListDates.TCG !== undefined &&
+	banListDates.MD !== undefined &&
+	mechanics !== undefined &&
+	similar !== undefined
 
 const CardInformation = () => {
 	// each card gets its own mount (see Routes), so the id from the URL doesn't change while the page is up
@@ -103,6 +109,17 @@ const CardInformation = () => {
 			})
 		})
 
+		// a failure (an unknown card answers 404) just leaves the Suggestions tab's similar cards out
+		FetchHandler.handleFetch(
+			`${DownstreamServices.SKC_SUGGESTION_ENDPOINTS.cardSuggestions}/${cardId}/similar`,
+			({ matches }: YGOCard.Similar) => {
+				cardInformationDispatch({ type: CardInformationType.UPDATE_SIMILAR, similar: matches ?? [] })
+			},
+			false
+		)?.catch(() => {
+			cardInformationDispatch({ type: CardInformationType.UPDATE_SIMILAR, similar: null })
+		})
+
 		// beta - a failure (some cards answer 404) just leaves the header's Mechanics group out
 		FetchHandler.handleFetch(
 			`${DownstreamServices.SKC_SUGGESTION_ENDPOINTS.cardAnalysis}/${cardId}/mechanics`,
@@ -169,6 +186,7 @@ const CardInformation = () => {
 								isFetchingSupport={state.isFetchingSupport}
 								suggestionRequestHasError={state.suggestionRequestHasError}
 								supportRequestHasError={state.supportRequestHasError}
+								similar={state.similar}
 								cardName={state.card.cardName}
 							/>
 						),

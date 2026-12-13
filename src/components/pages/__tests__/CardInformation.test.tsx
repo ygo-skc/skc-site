@@ -86,8 +86,9 @@ test('coming back to the card shows it without fetching again, and moves it back
 
 	const { unmount } = renderCard()
 	await waitFor(() => expect(screen.queryByTestId('card-glance-skeleton')).not.toBeInTheDocument())
-	// the card, its suggestions and support, both formats' list dates and its mechanics
-	expect(handleFetch).toHaveBeenCalledTimes(6)
+	// the card, its suggestions, support and similar cards, both formats' list dates and its mechanics
+	expect(handleFetch).toHaveBeenCalledTimes(7)
+	expect(handleFetch).toHaveBeenCalledWith(expect.stringMatching(/\/suggestions\/card\/83461421\/similar$/), expect.any(Function), false)
 	await screen.findByText('Not tied to any archetype')
 	// the mechanics request failed, so the beta group is left out
 	expect(screen.queryByRole('heading', { name: 'Mechanics' })).not.toBeInTheDocument()
@@ -98,6 +99,6 @@ test('coming back to the card shows it without fetching again, and moves it back
 	renderCard()
 
 	expect(screen.queryByTestId('card-glance-skeleton')).not.toBeInTheDocument()
-	expect(handleFetch).toHaveBeenCalledTimes(6)
+	expect(handleFetch).toHaveBeenCalledTimes(7)
 	expect(readRecentlyViewed()[0]).toEqual(expect.objectContaining({ id: '83461421' }))
 })

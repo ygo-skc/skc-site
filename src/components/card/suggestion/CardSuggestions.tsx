@@ -1,6 +1,7 @@
 import { FC } from 'react'
 
 import SuggestionsSheet from '../../util/SuggestionsSheet'
+import SimilarCards from './SimilarCards'
 
 type CardSuggestionProps = Omit<YGOCard.Suggestion, 'card' | 'relevantArchetypes' | 'materialArchetypes' | 'referencedArchetypes' | 'hasSelfReference'> &
 	Omit<YGOCard.Support, 'card'> & {
@@ -9,9 +10,12 @@ type CardSuggestionProps = Omit<YGOCard.Suggestion, 'card' | 'relevantArchetypes
 		isFetchingSupport: boolean
 		suggestionRequestHasError: boolean
 		supportRequestHasError: boolean
+		// cards whose text reads like this one's - undefined while loading, null if the request failed
+		similar?: YGOCard.Deets[] | null
 	}
 
-// the product page's suggestions sheet in one card's words - an error only when both requests fail, otherwise it shows what loaded
+// the product page's suggestions sheet in one card's words, with the cards that read like it under the columns - an error only when
+// both link requests fail, otherwise it shows what loaded
 const CardSuggestions: FC<CardSuggestionProps> = ({
 	namedMaterials,
 	namedReferences,
@@ -21,6 +25,7 @@ const CardSuggestions: FC<CardSuggestionProps> = ({
 	isFetchingSupport,
 	suggestionRequestHasError,
 	supportRequestHasError,
+	similar,
 	cardName,
 }) => {
 	// the suggestions can answer before the card does
@@ -37,13 +42,16 @@ const CardSuggestions: FC<CardSuggestionProps> = ({
 			skeletonRows={4}
 			wording={{
 				intro: `Cards that ${name} names, or that name it`,
-				empty: 'No suggestions for this card.',
+				empty: 'No cards name this card, or are named by it.',
 				namedMaterials: `Named as summoning material by ${name}`,
 				materialFor: `Can use ${name} as material`,
 				namedReferences: `Mentioned in ${name}'s text`,
 				referencedBy: `Mention ${name} in their text`,
 			}}
-		/>
+		>
+			{/* a separate request - its failure only leaves the strip out */}
+			<SimilarCards similar={similar} name={name} />
+		</SuggestionsSheet>
 	)
 }
 

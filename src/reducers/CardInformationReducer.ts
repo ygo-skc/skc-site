@@ -21,6 +21,8 @@ type CardInformationState = {
 	banListDates: { TCG?: string[]; MD?: string[] }
 	// beta: the suggestion engine's breakdown of the card's text - undefined while loading, null if the request failed
 	mechanics?: CardMechanics | null
+	// cards whose text reads like this one's, most alike first - undefined while loading, null if the request failed
+	similar?: YGOCard.Deets[] | null
 }
 
 export enum CardInformationType {
@@ -31,6 +33,7 @@ export enum CardInformationType {
 	FETCH_SUPPORT_ERROR,
 	UPDATE_BAN_LIST_DATES,
 	UPDATE_MECHANICS,
+	UPDATE_SIMILAR,
 }
 
 type CardInformationAction =
@@ -60,6 +63,10 @@ type CardInformationAction =
 	| {
 			type: CardInformationType.UPDATE_MECHANICS
 			mechanics: CardMechanics | null
+	  }
+	| {
+			type: CardInformationType.UPDATE_SIMILAR
+			similar: YGOCard.Deets[] | null
 	  }
 
 export function cardInformationReducer(state: CardInformationState, action: CardInformationAction): CardInformationState {
@@ -107,5 +114,7 @@ export function cardInformationReducer(state: CardInformationState, action: Card
 			}
 		case CardInformationType.UPDATE_MECHANICS:
 			return { ...state, mechanics: action.mechanics }
+		case CardInformationType.UPDATE_SIMILAR:
+			return { ...state, similar: action.similar }
 	}
 }

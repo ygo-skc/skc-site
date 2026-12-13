@@ -21,6 +21,7 @@ const renderSuggestions = (props: Partial<React.ComponentProps<typeof CardSugges
 					isFetchingSupport={false}
 					suggestionRequestHasError={false}
 					supportRequestHasError={false}
+					similar={null}
 					cardName='Dark Magician'
 					{...props}
 				/>
@@ -61,7 +62,7 @@ test('past eight rows the rest open in a popup', () => {
 
 test('says so when there are no suggestions, and only errors when both requests fail', () => {
 	const { unmount } = renderSuggestions()
-	expect(screen.getByText('No suggestions for this card.')).toBeInTheDocument()
+	expect(screen.getByText('No cards name this card, or are named by it.')).toBeInTheDocument()
 	unmount()
 
 	renderSuggestions({ suggestionRequestHasError: true, referencedBy: [reference('1', 'Dark Magician Girl')] })
@@ -74,4 +75,37 @@ test('says so when there are no suggestions, and only errors when both requests 
 test('reads "this card" until the card itself loads', () => {
 	renderSuggestions({ cardName: '' })
 	expect(screen.getByText('Cards that this card names, or that name it')).toBeInTheDocument()
+})
+
+const card = (cardID: string, cardName: string): YGOCard.Deets => ({ cardID, cardName, cardColor: 'effect', cardEffect: '' })
+
+test('similar cards sit under the columns as tiles in the order given, each linking to its card', () => {
+	renderSuggestions({ referencedBy: [reference('1', 'Dark Magician Girl')], similar: [card('3', 'Dark Magician of Chaos'), card('2', 'Magician of Black Chaos')] })
+
+	const strip = screen.getByRole('region', { name: 'Similar cards' })
+	expect(within(strip).getByText("Cards whose text reads like Dark Magician's")).toBeInTheDocument()
+	const links = within(strip).getAllByRole('link')
+	expect(links.map((link) => link.textContent)).toEqual(['Dark Magician of Chaos', 'Magician of Black Chaos'])
+	expect(links[0]).toHaveAttribute('href', '/card/3')
+	// the link columns are still there
+	expect(screen.getByRole('region', { name: 'Referenced By' })).toBeInTheDocument()
+})
+
+test('similar cards hold placeholder tiles while loading, and leave the sheet alone when they fail or there are none', () => {
+	const { unmount } = renderSuggestions({ similar: undefined })
+	expect(screen.getByTestId('similar-cards-skeleton')).toHaveAttribute('aria-hidden', 'true')
+	expect(screen.getByRole('region', { name: 'Similar cards' })).toHaveAttribute('aria-busy', 'true')
+	unmount()
+
+	for (const similar of [null, []]) {
+		const { unmount } = renderSuggestions({ similar, referencedBy: [reference('1', 'Dark Magician Girl')] })
+		expect(screen.queryByRole('region', { name: 'Similar cards' })).not.toBeInTheDocument()
+		expect(screen.getByRole('link', { name: /Dark Magician Girl/ })).toBeInTheDocument()
+		unmount()
+	}
+
+	// the link requests failing doesn't hide cards that loaded
+	renderSuggestions({ suggestionRequestHasError: true, supportRequestHasError: true, similar: [card('3', 'Dark Magician of Chaos')] })
+	expect(screen.getByText(/Couldn.t load suggestions/)).toBeInTheDocument()
+	expect(screen.getByRole('link', { name: 'Dark Magician of Chaos' })).toBeInTheDocument()
 })

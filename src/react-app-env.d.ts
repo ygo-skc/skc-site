@@ -78,6 +78,12 @@ declare namespace YGOCard {
 		materialFor: YGOCard.Reference[]
 	}
 
+	// cards whose text reads like the card's, most alike first - cards with no effect get them too
+	type Similar = {
+		card: Deets
+		matches: Deets[]
+	}
+
 	// the suggestion engine's answers for several cards at once - ids it doesn't know, and ids it matched among the cards sent
 	type BatchSuggestion = Omit<Suggestion, 'hasSelfReference' | 'relevantArchetypes'> & {
 		// null when no card ids were sent - the engine leaves it out of that answer

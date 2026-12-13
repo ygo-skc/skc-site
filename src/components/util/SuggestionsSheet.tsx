@@ -1,7 +1,7 @@
 import '../../css/main-pages/ban-list.css'
 import '../../css/util/suggestions-sheet.css'
 
-import { FC, useId, useState } from 'react'
+import { FC, ReactNode, useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button, Dialog, IconButton, Skeleton, Typography, useMediaQuery, useTheme } from '@mui/material'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
@@ -94,13 +94,15 @@ type SuggestionsSheetProps = {
 	// columns and rows the loading skeleton holds - a set usually fills all four columns, a card fewer and shorter ones
 	skeletonColumns?: number
 	skeletonRows?: number
+	// more suggestions under the columns, apart from the link and error states (the card page's similar cards)
+	children?: ReactNode
 }
 
 /*
  * cards that the page's cards name (as material or in their text) or that name them - a white sheet holding What changed's
  * columns (in a purple tint): one per kind of link, sorted by how many times it's made. the product and card pages share it
  */
-const SuggestionsSheet: FC<SuggestionsSheetProps> = ({ suggestions, support, isLoading, hasError, wording, skeletonColumns = 4, skeletonRows = ROWS_SHOWN }) => {
+const SuggestionsSheet: FC<SuggestionsSheetProps> = ({ suggestions, support, isLoading, hasError, wording, skeletonColumns = 4, skeletonRows = ROWS_SHOWN, children }) => {
 	const headingId = useId()
 	const dialogTitleId = useId()
 	const groups: SuggestionGroup[] = [
@@ -201,6 +203,8 @@ const SuggestionsSheet: FC<SuggestionsSheetProps> = ({ suggestions, support, isL
 					</div>
 				)}
 			</div>
+
+			{children}
 
 			<Dialog
 				open={popup.open && popupGroup !== undefined}
