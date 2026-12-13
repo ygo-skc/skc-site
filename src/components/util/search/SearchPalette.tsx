@@ -23,6 +23,7 @@ import usePreventPagePan from './usePreventPagePan'
 import useRecentSuggestions from './useRecentSuggestions'
 import { pickArchetypes, pickSuggestions } from './pickSuggestions'
 import CardFrameRing from '../CardFrameRing'
+import CardTile, { CardTileSkeleton } from '../CardTile'
 import highlight from './highlight'
 
 // gives the api a moment between keystrokes rather than firing a request per letter
@@ -47,6 +48,7 @@ type Option = { id: string; time?: string; reason?: string } & (
 	| { product: RecentProduct; card?: never; archetype?: never }
 	| { archetype: string; card?: never; product?: never }
 )
+type CardOption = Extract<Option, { card: YGOCard.Deets }>
 
 // archetype names are case-sensitive, so they go in the path exactly as the suggestions give them (as ArchetypeChip does)
 const archetypePath = (archetype: string) => `/archetype/${encodeURIComponent(archetype)}`
@@ -152,7 +154,7 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
 	}, [isEmpty, recents, isLoading, cards, listboxId])
 
 	// cards and archetypes suggested from the history, in rows over it - only while nothing is typed
-	const cardPicks: Option[] = useMemo(
+	const cardPicks: CardOption[] = useMemo(
 		() => (isEmpty ? pickSuggestions(suggested.answer, recents).map(({ card, reason }) => ({ id: `${listboxId}-pick-${card.cardID}`, card, reason })) : []),
 		[isEmpty, suggested.answer, recents, listboxId]
 	)
@@ -210,7 +212,7 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
 		if (!row) return
 
 		// a pick scrolls its row sideways, keeping clear of the fade at its end
-		const strip = row.closest('.search-palette__strip, .search-palette__chips')
+		const strip = row.closest('.card-strip')
 		if (strip) {
 			const { left, right } = row.getBoundingClientRect()
 			const view = strip.getBoundingClientRect()
@@ -380,28 +382,23 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
 	const releaseField = isPhone ? () => inputRef.current?.blur() : undefined
 
 	// a picked card as an art tile - the reason it was picked is read out with it, and shown in the preview
-	const renderPick = (option: Option, index: number) => (
-		<li key={option.id} role='none' className='search-palette__pick'>
-			<div
+	const renderPick = (option: CardOption, index: number) => (
+		<li key={option.id} role='none'>
+			<CardTile
+				card={option.card}
 				id={option.id}
 				role='option'
 				aria-selected={index === activeIndex}
-				aria-label={option.card?.cardName}
+				aria-label={option.card.cardName}
 				aria-describedby={`${option.id}-reason`}
 				className='search-palette__tile'
 				onMouseMove={(event) => hover(event, index)}
 				onClick={() => choose(option)}
 			>
-				<CardFrameRing cardColor={option.card?.cardColor}>
-					<img className='search-palette__thumb' src={`https://images.thesupremekingscastle.com/cards/tn/${option.card?.cardID}.jpg`} alt='' />
-				</CardFrameRing>
-				<Typography variant='body2' component='span' className='search-palette__tile-name' aria-hidden='true'>
-					{option.card?.cardName}
-				</Typography>
 				<span id={`${option.id}-reason`} className='visually-hidden'>
 					{option.reason}
 				</span>
-			</div>
+			</CardTile>
 		</li>
 	)
 
@@ -506,7 +503,7 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
 						{picks.length !== 0 ? (
 							<>
 								{cardPicks.length !== 0 && (
-									<ul id={picksId} role='listbox' aria-orientation='horizontal' aria-labelledby={picksTitleId} className='search-palette__strip' onTouchStart={releaseField}>
+									<ul id={picksId} role='listbox' aria-orientation='horizontal' aria-labelledby={picksTitleId} className='card-strip' onTouchStart={releaseField}>
 										{cardPicks.map((option, index) => renderPick(option, index))}
 									</ul>
 								)}
@@ -520,7 +517,7 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
 											role='listbox'
 											aria-orientation='horizontal'
 											aria-labelledby={archetypesTitleId}
-											className='search-palette__chips'
+											className='card-strip search-palette__chips'
 											onTouchStart={releaseField}
 										>
 											{archetypePicks.map((option, index) => renderArchetype(option, cardPicks.length + index))}
@@ -533,22 +530,16 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
 							// holding the height) so nothing moves between loading, failing and trying again
 							<div className='search-palette__picks-holder'>
 								<div className={suggested.failed ? 'search-palette__picks-skeleton--hidden' : undefined} aria-hidden='true'>
-									<div className='search-palette__strip'>
+									<div className='card-strip'>
 										{Array.from({ length: PICK_SKELETONS }, (_, index) => (
-											<div key={index} className='search-palette__tile search-palette__tile--skeleton'>
-												<span className='search-palette__thumb' />
-												{/* in the name's type, so it takes the same two lines and the history doesn't move when the picks arrive */}
-												<Typography variant='body2' component='span' className='search-palette__tile-lines'>
-													<span />
-												</Typography>
-											</div>
+											<CardTileSkeleton key={index} />
 										))}
 									</div>
 									{/* the archetype row's heading and chips - real ones with their text hidden, so they hold exactly the height */}
 									<Typography variant='subtitle2' component='div' className='search-palette__archetypes-title search-palette__skeleton-text'>
 										<span>Archetypes</span>
 									</Typography>
-									<div className='search-palette__chips'>
+									<div className='card-strip search-palette__chips'>
 										{ARCHETYPE_SKELETONS.map((label) => (
 											<Chip
 												key={label}

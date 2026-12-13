@@ -215,7 +215,7 @@ test('verify the strip holds its place with placeholders while the picks load', 
 	renderPalette()
 
 	expect(screen.getByRole('heading', { name: 'Picked for you' }).closest('section')).toHaveAttribute('aria-busy', 'true')
-	expect(document.querySelectorAll('.search-palette__tile--skeleton')).toHaveLength(6)
+	expect(document.querySelectorAll('.card-tile--skeleton')).toHaveLength(6)
 	expect(screen.queryByRole('listbox', { name: 'Picked for you' })).not.toBeInTheDocument()
 })
 

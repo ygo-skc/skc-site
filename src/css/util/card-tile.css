@@ -1,0 +1,111 @@
+/* a swipeable row of card tiles (CardTile.tsx) - no scrollbar, and the end fades out (a mask, so nothing's painted) with padding so
+   the last tile clears the fade. the search popup's "Picked for you" (and its archetype chips) and the card page's similar cards */
+.card-strip {
+	display: flex;
+	gap: 4px;
+	margin: 0;
+	padding: 4px 32px 10px 0;
+	list-style: none;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scrollbar-width: none;
+	mask-image: linear-gradient(to left, transparent, #000 32px);
+}
+
+.card-strip::-webkit-scrollbar {
+	display: none;
+}
+
+.card-strip > * {
+	display: flex;
+	flex: none;
+}
+
+/* art over a two-line name - bigger art than a row's, so a strip reads as picks rather than more rows */
+.card-tile {
+	--card-thumb: 64px;
+	display: grid;
+	justify-items: center;
+	align-content: start;
+	gap: 8px;
+	width: 100px;
+	padding: 10px 6px;
+	border-radius: 16px;
+	color: var(--capsule-text);
+	text-align: center;
+	text-decoration: none;
+}
+
+a.card-tile:hover {
+	background: var(--capsule-hover);
+}
+
+/* inside the scrolling strip, so the ring stays in where overflow would clip it */
+.card-tile:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: -2px;
+}
+
+/* round, like a row's thumbnail */
+.card-tile__art {
+	flex: none;
+	width: var(--card-thumb);
+	height: var(--card-thumb);
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.card-tile .card-tile__name {
+	/* two lines whatever the name, so every tile is the same height as its placeholder */
+	width: 100%;
+	min-height: 2lh;
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	color: inherit;
+}
+
+/* placeholders - a ringed art's size over two name lines, kept at a tile's width rather than squeezed into the row */
+.card-tile--skeleton {
+	flex: none;
+}
+
+.card-tile--skeleton .card-tile__art {
+	width: calc(var(--card-thumb) + 10px);
+	height: calc(var(--card-thumb) + 10px);
+}
+
+.card-tile .card-tile__lines {
+	display: grid;
+	justify-items: center;
+	align-content: start;
+	box-sizing: border-box;
+	width: 100%;
+	/* the padding sits inside the two lines, or the placeholder is taller than a name */
+	min-height: 2lh;
+	padding-top: 6px;
+}
+
+.card-tile__lines span {
+	width: 70%;
+	height: 10px;
+	border-radius: 5px;
+}
+
+.card-tile--skeleton :is(.card-tile__art, .card-tile__lines span) {
+	background: var(--capsule-track);
+	animation: card-tile-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes card-tile-pulse {
+	50% {
+		opacity: 0.45;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.card-tile--skeleton * {
+		animation: none;
+	}
+}
