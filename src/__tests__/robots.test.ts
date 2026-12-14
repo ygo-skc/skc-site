@@ -46,7 +46,7 @@ describe('robots.txt', () => {
 		expect(rulesFor(prod, agent)).toEqual(['allow: /'])
 	})
 
-	test.each(['GPTBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Google-Extended', 'Google-CloudVertexBot', 'PerplexityBot', 'CCBot'])('keeps %s out of prod', (agent) => {
+	test.each(['GPTBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Google-Extended', 'Google-CloudVertexBot', 'PerplexityBot', 'Meta-WebIndexer', 'CCBot'])('keeps %s out of prod', (agent) => {
 		expect(rulesFor(prod, agent)).toEqual(['disallow: /'])
 	})
 
