@@ -29,7 +29,7 @@
 		"nth-check": "3.0.1",
 		"socket.io-parser": "4.2.8",
 		"postcss": "8.5.35",
-		"browserslist": "4.29.6",
+		"browserslist": "4.30.0",
 		"react-is": "19.3.1",
 		"ws": "8.23.4",
 		"send": "1.2.1",
